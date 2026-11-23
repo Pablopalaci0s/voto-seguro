@@ -19,6 +19,7 @@
     --cand0: #1F4E99;
     --cand1: #0F766E;
     --cand2: #B45309;
+    --cand3: #7C3AED;
 }
 
 * { box-sizing: border-box; }
@@ -42,14 +43,6 @@ p { margin: 0 0 10px 0; }
 /* ---------- encabezado estilo gobierno ---------- */
 
 .ancho { max-width: 1040px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
-
-.franja {
-    background: var(--azul-oscuro);
-    color: #C7D2E3;
-    font-size: 0.78rem;
-    padding: 6px 0;
-    letter-spacing: 0.02em;
-}
 
 .encabezado { background: var(--blanco); border-bottom: 1px solid var(--borde); }
 .encabezado-interior {
@@ -226,13 +219,14 @@ input[type="text"]:focus { outline: 2px solid var(--azul); background: var(--bla
 /* tarjetas de candidatos: el radio se esconde y se marca toda la tarjeta */
 .candidatos {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 14px;
 }
 .candidato input { position: absolute; opacity: 0; }
 .candidato { --color: var(--cand0); cursor: pointer; }
 .candidato.color1 { --color: var(--cand1); }
 .candidato.color2 { --color: var(--cand2); }
+.candidato.color3 { --color: var(--cand3); }
 
 .candidato-caja {
     position: relative;
@@ -448,6 +442,7 @@ summary { cursor: pointer; color: var(--azul); font-size: 0.9rem; font-weight: 5
 .resultado { --color: var(--cand0); margin: 16px 0; }
 .resultado.color1 { --color: var(--cand1); }
 .resultado.color2 { --color: var(--cand2); }
+.resultado.color3 { --color: var(--cand3); }
 .resultado-fila { display: flex; justify-content: space-between; margin-bottom: 6px; }
 .resultado-nombre { font-weight: 600; }
 .resultado-votos { color: var(--suave); }
@@ -461,6 +456,12 @@ summary { cursor: pointer; color: var(--azul); font-size: 0.9rem; font-weight: 5
 @keyframes crecer { from { width: 0; } }
 
 .casilla { display: flex; gap: 8px; align-items: center; margin: 14px 0; }
+
+/* ---------- tablets: 2 candidatos por fila ---------- */
+
+@media (max-width: 900px) {
+    .candidatos { grid-template-columns: repeat(2, 1fr); }
+}
 
 /* ---------- celulares ---------- */
 

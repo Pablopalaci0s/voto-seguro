@@ -1,63 +1,81 @@
-PRUEBAS DEL SISTEMA DE VOTACION - 2026-11-23 07:27:07
+PRUEBAS DEL SISTEMA DE VOTACION - 2026-11-23 07:35:42
 Algoritmo: RSA-OAEP (2048 bits) + AES-GCM (256 bits)
 ======================================================================
 
-A) 18 COMBINACIONES DE VOTO Y CLAVE
+A) 24 COMBINACIONES DE VOTO Y CLAVE (6 claves x 4 candidatos)
 ----------------------------------------------------------------------
-#01  clave 1 (ca6002cf8a983e2c)  voto: Ana Martínez
-     cifrado: 4615c9901cf740cc3a4dff5bc6434a52508d1161...
-  [OK]    descifrado = 'Ana Martínez'
-#02  clave 1 (ca6002cf8a983e2c)  voto: Carlos Rivera
-     cifrado: bdbbdfd54b3085d670c6b88294d3d3a15384db7b...
-  [OK]    descifrado = 'Carlos Rivera'
-#03  clave 1 (ca6002cf8a983e2c)  voto: Lucía Hernández
-     cifrado: 75beabfe68d0c94cd108bb8d6617cf4e92ab54ac...
-  [OK]    descifrado = 'Lucía Hernández'
-#04  clave 2 (6f567282f782bacf)  voto: Ana Martínez
-     cifrado: c29ba982e56e5d8a2fa9fbfe785f045d7fd5d721...
-  [OK]    descifrado = 'Ana Martínez'
-#05  clave 2 (6f567282f782bacf)  voto: Carlos Rivera
-     cifrado: 5e043205279ff2c69bc9085990a72ffa107c5dcd...
-  [OK]    descifrado = 'Carlos Rivera'
-#06  clave 2 (6f567282f782bacf)  voto: Lucía Hernández
-     cifrado: 76e5627f7645f40785fa56c9ab52ad3d127ddac1...
-  [OK]    descifrado = 'Lucía Hernández'
-#07  clave 3 (50f76a851d25361b)  voto: Ana Martínez
-     cifrado: 72583fb4cdfd259c42e81225792d33959ef2464e...
-  [OK]    descifrado = 'Ana Martínez'
-#08  clave 3 (50f76a851d25361b)  voto: Carlos Rivera
-     cifrado: 9aff7348ffa92e1123311ff00720492723cf9803...
-  [OK]    descifrado = 'Carlos Rivera'
-#09  clave 3 (50f76a851d25361b)  voto: Lucía Hernández
-     cifrado: 0e6a27ca6fbbbc847b87705817a378a463dfe0ca...
-  [OK]    descifrado = 'Lucía Hernández'
-#10  clave 4 (77f8ebd3ed20277a)  voto: Ana Martínez
-     cifrado: 77ae57987a8b799657a203b1ce737becca8c130f...
-  [OK]    descifrado = 'Ana Martínez'
-#11  clave 4 (77f8ebd3ed20277a)  voto: Carlos Rivera
-     cifrado: c91d93fdf728f02b6c1eee0d34709c9044f6f300...
-  [OK]    descifrado = 'Carlos Rivera'
-#12  clave 4 (77f8ebd3ed20277a)  voto: Lucía Hernández
-     cifrado: d71f9821bb23ebce9337ab83eae9e33ed839cff1...
-  [OK]    descifrado = 'Lucía Hernández'
-#13  clave 5 (693d5ba3732ddbe5)  voto: Ana Martínez
-     cifrado: 4e35168d9f8ac001e9477459d7eeb1db2081dfd8...
-  [OK]    descifrado = 'Ana Martínez'
-#14  clave 5 (693d5ba3732ddbe5)  voto: Carlos Rivera
-     cifrado: 6c163f3f9598581d9e84446d3c81a40e2cb9b06b...
-  [OK]    descifrado = 'Carlos Rivera'
-#15  clave 5 (693d5ba3732ddbe5)  voto: Lucía Hernández
-     cifrado: d4f3110a635a69999c685f770819e74b8f063fc4...
-  [OK]    descifrado = 'Lucía Hernández'
-#16  clave 6 (9310c11a98c7b076)  voto: Ana Martínez
-     cifrado: 1e8ae5862536abc52a688f8d4d776c0c18511de6...
-  [OK]    descifrado = 'Ana Martínez'
-#17  clave 6 (9310c11a98c7b076)  voto: Carlos Rivera
-     cifrado: 8a7b3f13e79a5ada5bbda496c9c2c1ad74e99feb...
-  [OK]    descifrado = 'Carlos Rivera'
-#18  clave 6 (9310c11a98c7b076)  voto: Lucía Hernández
-     cifrado: eff8aac56c6855c6e9953929efe31f8d6d346456...
-  [OK]    descifrado = 'Lucía Hernández'
+#01  clave 1 (2898aad98376c848)  voto: Pablo Palacios
+     cifrado: 99c6c64f52f49c062468f1372ca92c32a118ff18...
+  [OK]    descifrado = 'Pablo Palacios'
+#02  clave 1 (2898aad98376c848)  voto: Salvador Ardón
+     cifrado: fedc8ef6554a0fea9a05f00c4403abbb1eca35db...
+  [OK]    descifrado = 'Salvador Ardón'
+#03  clave 1 (2898aad98376c848)  voto: Walter Flores
+     cifrado: 2ea616cafe6c390b39ec77254e5c8aef331e2837...
+  [OK]    descifrado = 'Walter Flores'
+#04  clave 1 (2898aad98376c848)  voto: Derian Reyes
+     cifrado: 1ac0e5e4d15a9269403dcc2ddf683952d0773810...
+  [OK]    descifrado = 'Derian Reyes'
+#05  clave 2 (286e0db40d34ebff)  voto: Pablo Palacios
+     cifrado: d92f76ea26df1bf5356e5f36cb6956e26ad04421...
+  [OK]    descifrado = 'Pablo Palacios'
+#06  clave 2 (286e0db40d34ebff)  voto: Salvador Ardón
+     cifrado: 864a63a973d612d0ba4d625f1c12119b4b19aa25...
+  [OK]    descifrado = 'Salvador Ardón'
+#07  clave 2 (286e0db40d34ebff)  voto: Walter Flores
+     cifrado: a3ae90f0f72f7170de02132d86cdb59ce6c2d42b...
+  [OK]    descifrado = 'Walter Flores'
+#08  clave 2 (286e0db40d34ebff)  voto: Derian Reyes
+     cifrado: cf427ac514f913d573b6b3e8ba71fbb93215b591...
+  [OK]    descifrado = 'Derian Reyes'
+#09  clave 3 (72af6b3670afd05a)  voto: Pablo Palacios
+     cifrado: 115cdaae1fe500f33e38755d698c2c2d1ef2b4d3...
+  [OK]    descifrado = 'Pablo Palacios'
+#10  clave 3 (72af6b3670afd05a)  voto: Salvador Ardón
+     cifrado: 6a8eadfe1c82371d080239af90a85678f946f414...
+  [OK]    descifrado = 'Salvador Ardón'
+#11  clave 3 (72af6b3670afd05a)  voto: Walter Flores
+     cifrado: 798ab22b0787258c1b4e8124433067d5c26cd48c...
+  [OK]    descifrado = 'Walter Flores'
+#12  clave 3 (72af6b3670afd05a)  voto: Derian Reyes
+     cifrado: 49a1b008a1cf6ec46fc606360d5908b9e17993bf...
+  [OK]    descifrado = 'Derian Reyes'
+#13  clave 4 (03966c4dc62ac7c6)  voto: Pablo Palacios
+     cifrado: 912bd8fd364d28bf9a24e400cebc8548b996b3b4...
+  [OK]    descifrado = 'Pablo Palacios'
+#14  clave 4 (03966c4dc62ac7c6)  voto: Salvador Ardón
+     cifrado: c1ee367c9165fa8010a6cbbe260af2862e3d5c7a...
+  [OK]    descifrado = 'Salvador Ardón'
+#15  clave 4 (03966c4dc62ac7c6)  voto: Walter Flores
+     cifrado: c8acf8256f3812693c28abb933e4372dd7302d82...
+  [OK]    descifrado = 'Walter Flores'
+#16  clave 4 (03966c4dc62ac7c6)  voto: Derian Reyes
+     cifrado: a04338da120da1183fae3ffebd3d53647faa9bb0...
+  [OK]    descifrado = 'Derian Reyes'
+#17  clave 5 (2e23cd7eacbdc602)  voto: Pablo Palacios
+     cifrado: 9e4a5c1a3e79755f41d0cf693196793b9f14e8e1...
+  [OK]    descifrado = 'Pablo Palacios'
+#18  clave 5 (2e23cd7eacbdc602)  voto: Salvador Ardón
+     cifrado: cfc2a3c4c34168271520af2ce3951c8abbbc5a74...
+  [OK]    descifrado = 'Salvador Ardón'
+#19  clave 5 (2e23cd7eacbdc602)  voto: Walter Flores
+     cifrado: cfc9092176c44d92b5baa9840a5da04f92f82055...
+  [OK]    descifrado = 'Walter Flores'
+#20  clave 5 (2e23cd7eacbdc602)  voto: Derian Reyes
+     cifrado: acefaf8d191e0903e98d3fc075a26d8d354ecdee...
+  [OK]    descifrado = 'Derian Reyes'
+#21  clave 6 (c3fb4e16e8dc29ec)  voto: Pablo Palacios
+     cifrado: 70f0dbca973ca7f17d0824115f2f8b5a88b1f37e...
+  [OK]    descifrado = 'Pablo Palacios'
+#22  clave 6 (c3fb4e16e8dc29ec)  voto: Salvador Ardón
+     cifrado: d87f1645118d9bc3fcb6601a180f49ad72e26a19...
+  [OK]    descifrado = 'Salvador Ardón'
+#23  clave 6 (c3fb4e16e8dc29ec)  voto: Walter Flores
+     cifrado: eda92aef3dd6797397fa7b48db9a99833d6ac9a7...
+  [OK]    descifrado = 'Walter Flores'
+#24  clave 6 (c3fb4e16e8dc29ec)  voto: Derian Reyes
+     cifrado: f9b563b22b17e0903ab3211ff35213e956080fb4...
+  [OK]    descifrado = 'Derian Reyes'
 
 Prueba extra: el mismo voto cifrado dos veces da resultados distintos
   [OK]    los dos cifrados son diferentes
@@ -84,25 +102,26 @@ B) SITUACIONES DE LA ELECCION
   [OK]    un DUI incompleto es rechazado
   [OK]    el DUI 00016297-5 es valido
 3. Almacenamiento de un voto cifrado
-   papeleta guardada: {"papeleta": "89F806FD", "nonce": "qHhbgEt5WwbtUcvI", "voto_cifrado": "LHkSo/Mmrz1ENwlTDn/...
+   papeleta guardada: {"papeleta": "2BBCA982", "nonce": "tEB4C6Vd4/K2WeMj", "voto_cifrado": "H82nJhxyT/6nMVS9bF0...
   [OK]    el nombre del candidato no aparece en urna.json
   [OK]    el DUI no aparece en urna.json
   [OK]    el DUI no aparece en texto plano en votantes.json
 4. Descifrado correcto de un voto
-   voto descifrado: Carlos Rivera
+   voto descifrado: Salvador Ardón
   [OK]    el voto descifrado es igual al original
 5. Finalizacion de la eleccion y resultados
   [OK]    despues de cerrar ya no se puede votar
-   Ana Martínez       3 votos
-   Carlos Rivera      2 votos
-   Lucía Hernández    2 votos
+   Pablo Palacios     3 votos
+   Salvador Ardón     2 votos
+   Walter Flores      2 votos
+   Derian Reyes       1 votos
   [OK]    el conteo es el esperado
 6. Votos registrados vs votos contados
-   votantes: 7 | en la urna: 7 | contados: 7
+   votantes: 8 | en la urna: 8 | contados: 8
   [OK]    los tres numeros coinciden
 7. Integridad con hash SHA-256
   [OK]    la urna esta intacta
   [OK]    al modificar una papeleta el hash lo detecta
 
 ======================================================================
-RESUMEN: 37 pruebas aprobadas, 0 fallidas
+RESUMEN: 43 pruebas aprobadas, 0 fallidas

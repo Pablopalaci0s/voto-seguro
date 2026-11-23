@@ -17,7 +17,7 @@ El sistema tiene tres partes:
 
 ```
  Votante                       Urna (servidor)                  Junta electoral
- "Ana Martínez"                                                 clave privada RSA
+ "Pablo Palacios"                                               clave privada RSA
      |                                                                |
      | AES-GCM con clave al azar                                     |
      | + clave AES cifrada con RSA pública                           |
@@ -40,7 +40,7 @@ tiene una ventaja:
 ### Cifrado de un voto (función `cifrar_voto` en cripto.py)
 
 1. El nombre del candidato se convierte a bytes (UTF-8).
-   Ej.: `Ana Martínez` → `41 6e 61 20 4d 61 72 74 c3 ad 6e 65 7a`
+   Ej.: `Pablo Palacios` → `50 61 62 6c 6f 20 50 61 6c 61 63 69 6f 73`
 2. Se genera una **clave AES de 256 bits al azar**, nueva para cada voto.
 3. Se genera un **nonce** de 12 bytes al azar (número que se usa una sola vez).
 4. Se cifra con **AES-GCM**: `cifrado = AES-GCM(clave, nonce, voto)`.
@@ -61,7 +61,7 @@ tiene una ventaja:
 ### ¿Cómo se comprueba que el voto descifrado es el original?
 
 - Después de votar aparece la página **Recorrido de tu voto**: se descifra el último voto y se compara con el original.
-- En `pruebas.py` se hacen 18 combinaciones (6 pares de claves × 3 candidatos) y en
+- En `pruebas.py` se hacen 24 combinaciones (6 pares de claves × 4 candidatos, el mínimo pedido es 18) y en
   todas se revisa que `descifrar(cifrar(voto)) == voto`.
 
 ## 3. Urna electrónica
@@ -102,7 +102,7 @@ que tiene el formato `00000000-0`.
 
 Están en `pruebas.py` y el resultado en `evidencias/resultado_pruebas.txt`:
 
-- 18 combinaciones de voto y clave, todas recuperan el voto original.
+- 24 combinaciones de voto y clave, todas recuperan el voto original.
 - El mismo voto cifrado dos veces da cifrados distintos (por la clave y nonce al azar).
 - Una clave privada equivocada no puede abrir el voto.
 - Si se cambia un bit del cifrado, AES-GCM lo detecta.

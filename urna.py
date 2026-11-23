@@ -17,7 +17,7 @@ from datetime import datetime
 import cripto
 
 
-CANDIDATOS = ["Ana Martínez", "Carlos Rivera", "Lucía Hernández"]
+CANDIDATOS = ["Pablo Palacios", "Salvador Ardón", "Walter Flores", "Derian Reyes"]
 
 CARPETA_DATOS = os.path.join(cripto.CARPETA_BASE, "datos")
 RUTA_VOTANTES = os.path.join(CARPETA_DATOS, "votantes.json")

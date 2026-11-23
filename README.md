@@ -37,7 +37,10 @@ válidos, sirven para la demostración:
 ```
 52601815-7   90830166-1   13186091-3   39099603-2
 08246281-4   94821993-5   51819093-7   78657975-9
+78778932-3
 ```
+
+Los candidatos están en la lista `CANDIDATOS` de `urna.py`.
 
 ## Logo
 
@@ -53,7 +56,7 @@ un escudo dibujado con SVG.
 | `static/estilos.css` | Los colores y el diseño |
 | `cripto.py` | Generar claves, cifrar y descifrar votos, sacar hash SHA-256 |
 | `urna.py` | Guarda los votos cifrados, controla quién ya votó y hace el conteo |
-| `pruebas.py` | Las 18 combinaciones de voto y clave + las situaciones obligatorias |
+| `pruebas.py` | Las 24 combinaciones de voto y clave (mínimo pedido: 18) + las situaciones obligatorias |
 | `DOCUMENTO_ALGORITMO.md` | Explicación del algoritmo y sus limitaciones |
 
 La primera vez que se abre la app se crea la carpeta `datos/` con las claves y los JSON.
