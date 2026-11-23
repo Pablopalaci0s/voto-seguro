@@ -292,17 +292,16 @@ summary { cursor: pointer; color: #1A3A6E; }
 .pie {
     background: #0B1F3A;
     color: #C7D2E3;
+    text-align: center;
     font-size: 0.85rem;
-    padding: 30px 0;
+    padding: 20px 0;
     border-top: 4px solid #C9A227;
 }
-.pie-interior { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.pie strong { display: block; color: white; margin-bottom: 6px; }
 .pie a { color: #C7D2E3; }
 
 /* ---------- pantallas pequeñas ---------- */
 
 @media (max-width: 800px) {
     .candidatos { grid-template-columns: repeat(2, 1fr); }
-    .cifras, .cifras.tres, .pie-interior { grid-template-columns: 1fr; }
+    .cifras, .cifras.tres { grid-template-columns: 1fr; }
 }

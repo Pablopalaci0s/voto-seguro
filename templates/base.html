@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Voto Seguro · Tribunal Electoral Estudiantil</title>
-    <!-- el ?v=2 obliga al navegador a cargar la version nueva del CSS -->
-    <link rel="stylesheet" href="/static/estilos.css?v=2">
+    <!-- el ?v= obliga al navegador a cargar la version nueva del CSS -->
+    <link rel="stylesheet" href="/static/estilos.css?v=3">
 </head>
 <body>
 
@@ -53,19 +53,8 @@
     </main>
 
     <footer class="pie">
-        <div class="ancho pie-interior">
-            <div>
-                <strong>Tribunal Electoral Estudiantil</strong>
-                <p>Sistema de votación con cifrado híbrido RSA-OAEP + AES-GCM.</p>
-            </div>
-            <div>
-                <strong>Secciones</strong>
-                <p><a href="/">Votar</a> · <a href="/urna">Urna</a> · <a href="/escrutinio">Escrutinio</a></p>
-            </div>
-            <div>
-                <strong>Proyecto académico</strong>
-                <p>ESINTEC<br>Clave pública: {{ huella_clave }}</p>
-            </div>
+        <div class="ancho">
+            <a href="/">Votar</a> · <a href="/urna">Urna</a> · <a href="/escrutinio">Escrutinio</a> · <a href="/admin">Administración</a>
         </div>
     </footer>
 

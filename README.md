@@ -27,7 +27,7 @@ Para correr las pruebas:
 python pruebas.py
 ```
 
-El resultado queda guardado en `evidencias/resultado_pruebas.txt`.
+Los resultados salen en la terminal.
 
 ## DUI de prueba
 
