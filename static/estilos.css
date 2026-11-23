@@ -8,7 +8,14 @@ body {
     color: #0F172A;
     font-family: Arial, Helvetica, sans-serif;
     line-height: 1.5;
+
+    /* esto hace que el pie de pagina siempre quede hasta abajo,
+       aunque la pagina tenga poco contenido */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
+main { flex: 1; width: 100%; box-sizing: border-box; }
 
 h1, h2, h3 { margin: 0 0 8px 0; }
 h2 { font-size: 1.2rem; }
