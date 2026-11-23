@@ -31,7 +31,7 @@ El resultado queda guardado en `evidencias/resultado_pruebas.txt`.
 
 | Archivo | Qué hace |
 |---|---|
-| `app.py` | La interfaz (páginas de Votar, Recorrido, Urna, Escrutinio y Administración) |
+| `app.py` | La interfaz (páginas de Votar, Urna, Escrutinio y Administración; el recorrido del voto aparece en Votar después de emitirlo) |
 | `cripto.py` | Generar claves, cifrar y descifrar votos, sacar hash SHA-256 |
 | `urna.py` | Guarda los votos cifrados, controla quién ya votó y hace el conteo |
 | `pruebas.py` | Las 18 combinaciones de voto y clave + las situaciones obligatorias |

@@ -60,7 +60,7 @@ tiene una ventaja:
 
 ### ¿Cómo se comprueba que el voto descifrado es el original?
 
-- En la página **Recorrido del voto** se descifra el último voto y se compara con el original.
+- Después de votar, en la página **Votar** aparece el recorrido del voto: se descifra el último voto y se compara con el original.
 - En `pruebas.py` se hacen 18 combinaciones (6 pares de claves × 3 candidatos) y en
   todas se revisa que `descifrar(cifrar(voto)) == voto`.
 
@@ -122,5 +122,5 @@ Es un sistema académico, así que tiene varias debilidades que conozco:
 - **El orden de los votos en urna.json** coincide con el orden en que se votó. Si alguien
   anotó a qué hora votó cada persona podría intentar relacionarlos.
 - **El envío al servidor es simulado**, no hay red real ni TLS.
-- La página de Recorrido muestra la clave AES del voto solo para que se entienda el proceso;
+- El recorrido del voto muestra la clave AES del voto solo para que se entienda el proceso;
   un sistema real nunca la mostraría.
