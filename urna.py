@@ -68,17 +68,19 @@ def cerrar_eleccion():
 
 def limpiar_dui(dui):
     # dejo solo los numeros, asi "01234567-8" y "012345678" cuentan igual
-    return "".join(c for c in dui if c.isdigit())
+    numeros = ""
+    for caracter in dui:
+        if caracter.isdigit():
+            numeros += caracter
+    return numeros
 
 
+# Revisa que el DUI tenga 9 numeros y que el digito verificador cuadre.
+# El DUI salvadoreño es 00000000-0. El ultimo numero se calcula asi:
+# cada uno de los primeros 8 digitos se multiplica por 9, 8, 7, ..., 2,
+# se suman los resultados y el verificador es 10 menos el residuo de
+# dividir esa suma entre 10 (si da 10, el verificador es 0).
 def dui_valido(dui):
-    """Revisa que el DUI tenga 9 numeros y que el digito verificador cuadre.
-
-    El DUI salvadoreño es 00000000-0. El ultimo numero se calcula asi:
-    cada uno de los primeros 8 digitos se multiplica por 9, 8, 7, ..., 2,
-    se suman los resultados y el verificador es 10 menos el residuo de
-    dividir esa suma entre 10 (si da 10, el verificador es 0).
-    """
     numeros = limpiar_dui(dui)
     if len(numeros) != 9:
         return False
@@ -89,7 +91,10 @@ def dui_valido(dui):
         suma += int(digito) * peso
         peso -= 1
 
-    verificador = (10 - suma % 10) % 10
+    verificador = 10 - (suma % 10)
+    if verificador == 10:
+        verificador = 0
+
     return verificador == int(numeros[8])
 
 
@@ -140,8 +145,9 @@ def guardar_en_urna(paquete):
     return entrada
 
 
+# Hace todo el proceso de votar.
+# Devuelve: si salio bien, el mensaje, los pasos del cifrado y la papeleta.
 def emitir_voto(dui, candidato, clave_publica):
-    """Hace todo el proceso de votar y devuelve (ok, mensaje, pasos, entrada)."""
     if not estado_eleccion()["abierta"]:
         return False, "La votación ya fue cerrada.", None, None
 
@@ -184,7 +190,10 @@ def escrutinio(clave_privada):
     papeletas = urna[:]
     random.shuffle(papeletas)
 
-    conteo = {c: 0 for c in CANDIDATOS}
+    # empiezo todos los candidatos en cero
+    conteo = {}
+    for candidato in CANDIDATOS:
+        conteo[candidato] = 0
     detalle = []
     errores = []
 

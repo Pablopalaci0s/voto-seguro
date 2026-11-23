@@ -4,19 +4,15 @@
 # Este archivo solo se encarga de las paginas. La criptografia esta en
 # cripto.py y el manejo de la urna en urna.py.
 
-import os
 import json
 
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect
 
 import cripto
 import urna
 
 
 app = Flask(__name__)
-
-# Flask necesita una clave para guardar datos de la sesion (como el ultimo voto)
-app.secret_key = os.urandom(24)
 
 
 def obtener_claves():
@@ -29,17 +25,15 @@ def obtener_claves():
     return privada, publica
 
 
-@app.context_processor
-def datos_generales():
-    # estas variables estan disponibles en todas las plantillas
+def mostrar(plantilla, **datos):
+    # todas las paginas necesitan estos datos para el encabezado y el pie,
+    # asi que los agrego aqui y no tengo que repetirlos en cada ruta
     privada, publica = obtener_claves()
-    return {
-        "eleccion": urna.estado_eleccion(),
-        "total_urna": urna.total_votos(),
-        "huella_clave": cripto.huella_clave_publica(publica),
-        # si alguien pone static/logo.png, se usa ese logo en el encabezado
-        "hay_logo": os.path.exists(os.path.join(app.static_folder, "logo.png")),
-    }
+    datos["eleccion"] = urna.estado_eleccion()
+    datos["total_urna"] = urna.total_votos()
+    datos["huella_clave"] = cripto.huella_clave_publica(publica)
+    datos["pagina"] = plantilla
+    return render_template(plantilla, **datos)
 
 
 # ---------------------------------------------------------------------
@@ -47,46 +41,28 @@ def datos_generales():
 # ---------------------------------------------------------------------
 @app.route("/", methods=["GET", "POST"])
 def votar():
+    if request.method == "GET":
+        return mostrar("votar.html", candidatos=urna.CANDIDATOS)
+
+    # si llega aqui es porque presionaron el boton de votar
     privada, publica = obtener_claves()
+    dui = request.form.get("dui", "")
+    candidato = request.form.get("candidato")
 
-    if request.method == "POST":
-        dui = request.form.get("dui", "")
-        candidato = request.form.get("candidato")
+    if candidato is None:
+        return mostrar("votar.html", candidatos=urna.CANDIDATOS,
+                       error="Selecciona un candidato antes de votar.")
 
-        if candidato is None:
-            flash("Selecciona un candidato antes de votar.", "error")
-            return redirect(url_for("votar"))
+    ok, mensaje, pasos, entrada = urna.emitir_voto(dui, candidato, publica)
 
-        ok, mensaje, pasos, entrada = urna.emitir_voto(dui, candidato, publica)
+    if not ok:
+        return mostrar("votar.html", candidatos=urna.CANDIDATOS, error=mensaje)
 
-        if not ok:
-            flash(mensaje, "error")
-            return redirect(url_for("votar"))
-
-        # guardo lo necesario para mostrar el recorrido en la siguiente pagina
-        session["ultimo_voto"] = {"pasos": pasos, "entrada": entrada}
-        return redirect(url_for("recorrido"))
-
-    return render_template("votar.html", candidatos=urna.CANDIDATOS)
-
-
-# ---------------------------------------------------------------------
-# RECORRIDO DEL VOTO (se muestra justo despues de votar)
-# ---------------------------------------------------------------------
-@app.route("/recorrido")
-def recorrido():
-    voto = session.get("ultimo_voto")
-    if voto is None:
-        return redirect(url_for("votar"))
-
-    privada, publica = obtener_claves()
-    pasos = voto["pasos"]
-    entrada = voto["entrada"]
-
-    # aqui se hace el descifrado de verdad para comprobar que funciona
+    # el voto se guardo bien, ahora muestro su recorrido.
+    # aqui se descifra de verdad para comprobar que funciona
     descifrado = cripto.descifrar_voto(entrada, privada)
 
-    return render_template(
+    return mostrar(
         "recorrido.html",
         pasos=pasos,
         entrada=entrada,
@@ -106,7 +82,7 @@ def ver_urna():
     if request.args.get("verificar"):
         malas = urna.verificar_integridad()
 
-    return render_template(
+    return mostrar(
         "urna.html",
         papeletas=urna.leer_urna(),
         votantes=urna.total_votantes(),
@@ -120,7 +96,7 @@ def ver_urna():
 @app.route("/escrutinio")
 def escrutinio():
     if urna.estado_eleccion()["abierta"]:
-        return render_template("escrutinio.html", resultado=None)
+        return mostrar("escrutinio.html", resultado=None)
 
     privada, publica = obtener_claves()
     resultado = urna.escrutinio(privada)
@@ -129,14 +105,21 @@ def escrutinio():
     total = resultado["contados"]
     porcentajes = {}
     for candidato, votos in resultado["conteo"].items():
-        porcentajes[candidato] = round(votos * 100 / total) if total > 0 else 0
+        if total > 0:
+            porcentajes[candidato] = round(votos * 100 / total)
+        else:
+            porcentajes[candidato] = 0
 
+    # el que tenga mas votos gana (si hay varios con lo mismo, es empate)
     mayor = max(resultado["conteo"].values())
-    ganadores = [c for c, v in resultado["conteo"].items() if v == mayor and v > 0]
+    ganadores = []
+    for candidato, votos in resultado["conteo"].items():
+        if votos == mayor and votos > 0:
+            ganadores.append(candidato)
 
     cuadra = resultado["registrados"] == resultado["contados"] == resultado["votantes"]
 
-    return render_template(
+    return mostrar(
         "escrutinio.html",
         resultado=resultado,
         porcentajes=porcentajes,
@@ -150,7 +133,7 @@ def escrutinio():
 @app.route("/cerrar", methods=["POST"])
 def cerrar():
     urna.cerrar_eleccion()
-    return redirect(url_for("escrutinio"))
+    return redirect("/escrutinio")
 
 
 # ---------------------------------------------------------------------
@@ -158,23 +141,26 @@ def cerrar():
 # ---------------------------------------------------------------------
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
+    error = None
+    aviso = None
+
     if request.method == "POST":
         if request.form.get("confirmar") != "si":
-            flash("Marca la casilla de confirmación para reiniciar.", "error")
+            error = "Marca la casilla de confirmación para reiniciar."
         else:
             # claves nuevas = urna nueva, porque las viejas ya no se podrian abrir
             privada, publica = cripto.generar_claves()
             cripto.guardar_claves(privada, publica)
             urna.iniciar_eleccion()
-            session.pop("ultimo_voto", None)
-            flash("Se generaron claves nuevas y la elección empezó de cero.", "ok")
-        return redirect(url_for("admin"))
+            aviso = "Se generaron claves nuevas y la elección empezó de cero."
 
+    obtener_claves()
     with open(cripto.RUTA_PUBLICA, "r") as f:
         clave_publica = f.read()
-    return render_template("admin.html", clave_publica=clave_publica)
+
+    return mostrar("admin.html", clave_publica=clave_publica, error=error, aviso=aviso)
 
 
 if __name__ == "__main__":
     print("Abre en el navegador:  http://127.0.0.1:8000")
-    app.run(port=8000, debug=True)
+    app.run(port=8000)

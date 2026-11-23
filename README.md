@@ -42,11 +42,6 @@ válidos, sirven para la demostración:
 
 Los candidatos están en la lista `CANDIDATOS` de `urna.py`.
 
-## Logo
-
-Si existe el archivo `static/logo.png`, se muestra en el encabezado. Si no, aparece
-un escudo dibujado con SVG.
-
 ## Archivos
 
 | Archivo | Qué hace |
@@ -54,9 +49,9 @@ un escudo dibujado con SVG.
 | `app.py` | El servidor web con Flask (páginas de Votar, Urna, Escrutinio y Admin) |
 | `templates/` | Las páginas HTML. `recorrido.html` muestra el recorrido del voto después de votar |
 | `static/estilos.css` | Los colores y el diseño |
+| `static/logo.png` | Logo de ESINTEC |
 | `cripto.py` | Generar claves, cifrar y descifrar votos, sacar hash SHA-256 |
 | `urna.py` | Guarda los votos cifrados, controla quién ya votó y hace el conteo |
 | `pruebas.py` | Las 24 combinaciones de voto y clave (mínimo pedido: 18) + las situaciones obligatorias |
-| `DOCUMENTO_ALGORITMO.md` | Explicación del algoritmo y sus limitaciones |
 
 La primera vez que se abre la app se crea la carpeta `datos/` con las claves y los JSON.

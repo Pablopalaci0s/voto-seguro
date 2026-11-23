@@ -7,7 +7,7 @@
         <h1>¡Tu voto fue emitido!</h1>
         <p>Comprobante de papeleta: <strong class="mono">{{ entrada.papeleta }}</strong></p>
     </div>
-    <a class="boton secundario" href="{{ url_for('votar') }}">Siguiente votante</a>
+    <a class="boton secundario" href="/">Siguiente votante</a>
 </section>
 
 <!-- animacion del envio: el voto viaja cerrado del votante al servidor -->
@@ -29,7 +29,7 @@
 
 <ol class="linea-tiempo">
 
-    <li class="paso" style="--retraso: 0.2s">
+    <li class="paso">
         <div class="paso-circulo">1</div>
         <div class="paso-caja">
             <h3>Voto original</h3>
@@ -43,7 +43,7 @@
         </div>
     </li>
 
-    <li class="paso" style="--retraso: 0.5s">
+    <li class="paso">
         <div class="paso-circulo">2</div>
         <div class="paso-caja">
             <h3>Cifrado</h3>
@@ -62,7 +62,7 @@
         </div>
     </li>
 
-    <li class="paso" style="--retraso: 0.8s">
+    <li class="paso">
         <div class="paso-circulo">3</div>
         <div class="paso-caja">
             <h3>Voto cifrado</h3>
@@ -76,7 +76,7 @@
         </div>
     </li>
 
-    <li class="paso" style="--retraso: 1.1s">
+    <li class="paso">
         <div class="paso-circulo">4</div>
         <div class="paso-caja">
             <h3>Urna electrónica</h3>
@@ -90,7 +90,7 @@
         </div>
     </li>
 
-    <li class="paso" style="--retraso: 1.4s">
+    <li class="paso">
         <div class="paso-circulo">5</div>
         <div class="paso-caja">
             <h3>Descifrado</h3>
@@ -104,12 +104,12 @@
         </div>
     </li>
 
-    <li class="paso" style="--retraso: 1.7s">
+    <li class="paso">
         <div class="paso-circulo">6</div>
         <div class="paso-caja">
             <h3>Escrutinio</h3>
             <p>Al cerrar la votación se abren todas las papeletas de esta forma y se cuentan.</p>
-            <a class="enlace" href="{{ url_for('escrutinio') }}">Ir al escrutinio →</a>
+            <a class="enlace" href="/escrutinio">Ir al escrutinio →</a>
         </div>
     </li>
 

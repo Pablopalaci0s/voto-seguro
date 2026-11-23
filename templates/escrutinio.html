@@ -11,7 +11,7 @@
     <div class="tarjeta centrado">
         <h2>La votación sigue abierta</h2>
         <p class="suave">Para contar los votos primero hay que cerrarla. Después ya no se aceptan más votos.</p>
-        <form method="post" action="{{ url_for('cerrar') }}"
+        <form method="post" action="/cerrar"
               onsubmit="return confirm('¿Seguro que quieres cerrar la votación?');">
             <button class="boton grande" type="submit">Finalizar votación</button>
         </form>

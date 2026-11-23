@@ -104,12 +104,10 @@ def relleno_oaep():
 
 # ---------- cifrar y descifrar un voto ----------
 
+# Recibe el nombre del candidato y devuelve el voto cifrado.
+# Tambien devuelve los pasos intermedios para mostrarlos en el
+# "recorrido del voto".
 def cifrar_voto(voto, clave_publica):
-    """Recibe el nombre del candidato y devuelve el voto cifrado.
-
-    Tambien devuelve los pasos intermedios para poder mostrarlos en
-    la pantalla de "recorrido del voto".
-    """
     texto_bytes = voto.encode("utf-8")
 
     # paso 1: clave AES de 256 bits, una distinta para cada voto
