@@ -8,10 +8,10 @@
 
 El sistema tiene tres partes:
 
-1. **Votante (app.py, página Votar):** escribe su carnet y elige un candidato.
+1. **Votante (app.py, página Votar):** escribe su DUI y elige un candidato.
    El voto se cifra antes de mandarlo a la urna.
-2. **Servidor / urna (urna.py):** revisa que el carnet no haya votado, guarda la
-   papeleta cifrada en `urna.json` y la huella del carnet en `votantes.json`.
+2. **Servidor / urna (urna.py):** revisa que el DUI sea válido y no haya votado, guarda la
+   papeleta cifrada en `urna.json` y la huella del DUI en `votantes.json`.
 3. **Junta electoral (página Escrutinio):** es la única que tiene la clave privada.
    Al cerrar la votación descifra las papeletas y las cuenta.
 
@@ -23,7 +23,7 @@ El sistema tiene tres partes:
      | + clave AES cifrada con RSA pública                           |
      v                                                                |
  paquete cifrado  ---------->  urna.json (solo datos cifrados) ----->  descifra y cuenta
-                               votantes.json (hash del carnet)
+                               votantes.json (hash del DUI)   
 ```
 
 ## 2. Algoritmo usado: cifrado híbrido RSA-OAEP + AES-GCM
@@ -69,16 +69,25 @@ tiene una ventaja:
 - `datos/urna.json`: lista de papeletas. Cada una tiene un código al azar, el nonce,
   el voto cifrado, la clave envuelta y un **hash SHA-256** de esas tres partes.
 - Nunca se guarda el nombre del candidato en texto plano.
-- Los carnets van en otro archivo (`votantes.json`) y solo como hash SHA-256, así que
-  no hay forma de unir un carnet con una papeleta.
+- Los DUI van en otro archivo (`votantes.json`) y solo como hash SHA-256, así que
+  no hay forma de unir un DUI con una papeleta.
 - Al hacer el escrutinio las papeletas se revuelven antes de abrirlas.
 
 ## 4. ¿Cómo se evita que alguien vote dos veces?
 
-1. El carnet se limpia (sin espacios ni guiones y en mayúsculas).
-2. Se saca su hash SHA-256.
-3. Si ese hash ya está en `votantes.json`, el voto se rechaza.
-4. Si no está, se guarda el voto y después se agrega el hash a la lista.
+Cada votante se identifica con su **DUI** (Documento Único de Identidad de El Salvador),
+que tiene el formato `00000000-0`.
+
+1. Se dejan solo los números del DUI (sin guion ni espacios).
+2. Se revisa que tenga 9 números y que el **dígito verificador** sea correcto:
+   - Los primeros 8 dígitos se multiplican por 9, 8, 7, 6, 5, 4, 3 y 2.
+   - Se suman los resultados.
+   - El verificador es `10 - (suma mod 10)`, y si da 10 se usa 0.
+   - Ejemplo con `00016297-5`: 0·9 + 0·8 + 0·7 + 1·6 + 6·5 + 2·4 + 9·3 + 7·2 = 85,
+     85 mod 10 = 5, 10 − 5 = **5** ✓
+3. Se saca el hash SHA-256 del DUI.
+4. Si ese hash ya está en `votantes.json`, el voto se rechaza.
+5. Si no está, se guarda el voto y después se agrega el hash a la lista.
 
 ## 5. Escrutinio
 
@@ -98,8 +107,9 @@ Están en `pruebas.py` y el resultado en `evidencias/resultado_pruebas.txt`:
 - Una clave privada equivocada no puede abrir el voto.
 - Si se cambia un bit del cifrado, AES-GCM lo detecta.
 - Emisión de un voto válido.
-- Intento de votar dos veces con el mismo carnet (rechazado).
-- El voto queda guardado cifrado (ni el candidato ni el carnet aparecen en los archivos).
+- Intento de votar dos veces con el mismo DUI (rechazado).
+- Un DUI con el dígito verificador equivocado o incompleto es rechazado.
+- El voto queda guardado cifrado (ni el candidato ni el DUI aparecen en los archivos).
 - Descifrado correcto de un voto.
 - Cierre de la elección, resultados y que ya no se pueda votar.
 - Votos registrados = votos contados.
@@ -113,10 +123,12 @@ Es un sistema académico, así que tiene varias debilidades que conozco:
   acceso a la computadora puede descifrar los votos antes de tiempo. En un sistema real
   se dividiría entre varios miembros de la junta.
 - **El servidor es el mismo programa que la junta.** En la vida real estarían separados.
-- **No se verifica que el carnet exista.** Cualquiera puede inventar un carnet nuevo y
-  votar otra vez. Haría falta un padrón de votantes registrados.
-- **El hash del carnet se puede adivinar** si los carnets siguen un formato conocido
-  (probando todos los posibles). Se podría mejorar agregando una "sal" secreta.
+- **No se verifica que el DUI exista de verdad.** El sistema solo revisa el dígito
+  verificador, así que alguien podría inventar otro DUI válido y votar otra vez.
+  Haría falta un padrón electoral con los DUI registrados.
+- **El hash del DUI se puede adivinar.** Solo hay 100 millones de DUI posibles, así que
+  una computadora podría probarlos todos y saber qué DUI votaron. Se podría mejorar
+  agregando una "sal" secreta antes de sacar el hash.
 - **El hash de las papeletas lo puede recalcular un atacante** que modifique el archivo.
   Para evitarlo habría que firmar cada papeleta (por ejemplo con Ed25519 o RSA-PSS).
 - **El orden de los votos en urna.json** coincide con el orden en que se votó. Si alguien

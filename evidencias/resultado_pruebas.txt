@@ -1,62 +1,62 @@
-PRUEBAS DEL SISTEMA DE VOTACION - 2026-11-23 07:15:09
+PRUEBAS DEL SISTEMA DE VOTACION - 2026-11-23 07:27:07
 Algoritmo: RSA-OAEP (2048 bits) + AES-GCM (256 bits)
 ======================================================================
 
 A) 18 COMBINACIONES DE VOTO Y CLAVE
 ----------------------------------------------------------------------
-#01  clave 1 (df48c33a949aafb8)  voto: Ana Martínez
-     cifrado: 0fed7d682f4ed41df0ae575c51abef2fbd8ff556...
+#01  clave 1 (ca6002cf8a983e2c)  voto: Ana Martínez
+     cifrado: 4615c9901cf740cc3a4dff5bc6434a52508d1161...
   [OK]    descifrado = 'Ana Martínez'
-#02  clave 1 (df48c33a949aafb8)  voto: Carlos Rivera
-     cifrado: 4dba21a282165199c2ead990482900264a6c6f1a...
+#02  clave 1 (ca6002cf8a983e2c)  voto: Carlos Rivera
+     cifrado: bdbbdfd54b3085d670c6b88294d3d3a15384db7b...
   [OK]    descifrado = 'Carlos Rivera'
-#03  clave 1 (df48c33a949aafb8)  voto: Lucía Hernández
-     cifrado: c021e9cee8b78ef14a2680d15d9263503604e56e...
+#03  clave 1 (ca6002cf8a983e2c)  voto: Lucía Hernández
+     cifrado: 75beabfe68d0c94cd108bb8d6617cf4e92ab54ac...
   [OK]    descifrado = 'Lucía Hernández'
-#04  clave 2 (7fe90449d0b01571)  voto: Ana Martínez
-     cifrado: f980a3c219d2cde8096e2ad6d3cf79f1840fa871...
+#04  clave 2 (6f567282f782bacf)  voto: Ana Martínez
+     cifrado: c29ba982e56e5d8a2fa9fbfe785f045d7fd5d721...
   [OK]    descifrado = 'Ana Martínez'
-#05  clave 2 (7fe90449d0b01571)  voto: Carlos Rivera
-     cifrado: 85fe337dbcbc3ddb3eda92b170328f4b686b50f0...
+#05  clave 2 (6f567282f782bacf)  voto: Carlos Rivera
+     cifrado: 5e043205279ff2c69bc9085990a72ffa107c5dcd...
   [OK]    descifrado = 'Carlos Rivera'
-#06  clave 2 (7fe90449d0b01571)  voto: Lucía Hernández
-     cifrado: 0163fe87266e43d697d26bfc50686f8c0c36a8b0...
+#06  clave 2 (6f567282f782bacf)  voto: Lucía Hernández
+     cifrado: 76e5627f7645f40785fa56c9ab52ad3d127ddac1...
   [OK]    descifrado = 'Lucía Hernández'
-#07  clave 3 (d70d9067187b0bf5)  voto: Ana Martínez
-     cifrado: 1dabc0f76fcaaecc95a42e2c979c569f1ad98259...
+#07  clave 3 (50f76a851d25361b)  voto: Ana Martínez
+     cifrado: 72583fb4cdfd259c42e81225792d33959ef2464e...
   [OK]    descifrado = 'Ana Martínez'
-#08  clave 3 (d70d9067187b0bf5)  voto: Carlos Rivera
-     cifrado: eb02a6e305be1dd33cf199e4961d86754348677a...
+#08  clave 3 (50f76a851d25361b)  voto: Carlos Rivera
+     cifrado: 9aff7348ffa92e1123311ff00720492723cf9803...
   [OK]    descifrado = 'Carlos Rivera'
-#09  clave 3 (d70d9067187b0bf5)  voto: Lucía Hernández
-     cifrado: b585e6607f10c2b166d04b8fe27459543fd613bf...
+#09  clave 3 (50f76a851d25361b)  voto: Lucía Hernández
+     cifrado: 0e6a27ca6fbbbc847b87705817a378a463dfe0ca...
   [OK]    descifrado = 'Lucía Hernández'
-#10  clave 4 (bb7877b537257415)  voto: Ana Martínez
-     cifrado: 38aebb2bd52389bd4582b18f3bc193facc3288d0...
+#10  clave 4 (77f8ebd3ed20277a)  voto: Ana Martínez
+     cifrado: 77ae57987a8b799657a203b1ce737becca8c130f...
   [OK]    descifrado = 'Ana Martínez'
-#11  clave 4 (bb7877b537257415)  voto: Carlos Rivera
-     cifrado: d7fc7b1e7d0c8da4108bddce35ff18791ba93b5e...
+#11  clave 4 (77f8ebd3ed20277a)  voto: Carlos Rivera
+     cifrado: c91d93fdf728f02b6c1eee0d34709c9044f6f300...
   [OK]    descifrado = 'Carlos Rivera'
-#12  clave 4 (bb7877b537257415)  voto: Lucía Hernández
-     cifrado: 44489604723b2e2d117ba9298304915cf0ad0a1b...
+#12  clave 4 (77f8ebd3ed20277a)  voto: Lucía Hernández
+     cifrado: d71f9821bb23ebce9337ab83eae9e33ed839cff1...
   [OK]    descifrado = 'Lucía Hernández'
-#13  clave 5 (ef26f94e90ea4cb5)  voto: Ana Martínez
-     cifrado: 093f2723e5f1d47d96a80858123ae8ba17a88229...
+#13  clave 5 (693d5ba3732ddbe5)  voto: Ana Martínez
+     cifrado: 4e35168d9f8ac001e9477459d7eeb1db2081dfd8...
   [OK]    descifrado = 'Ana Martínez'
-#14  clave 5 (ef26f94e90ea4cb5)  voto: Carlos Rivera
-     cifrado: 596dcf6153109627697f88be6807f94dc493755c...
+#14  clave 5 (693d5ba3732ddbe5)  voto: Carlos Rivera
+     cifrado: 6c163f3f9598581d9e84446d3c81a40e2cb9b06b...
   [OK]    descifrado = 'Carlos Rivera'
-#15  clave 5 (ef26f94e90ea4cb5)  voto: Lucía Hernández
-     cifrado: ec3333e8b7a4bce67d30e50ce5b974bb36a9df5e...
+#15  clave 5 (693d5ba3732ddbe5)  voto: Lucía Hernández
+     cifrado: d4f3110a635a69999c685f770819e74b8f063fc4...
   [OK]    descifrado = 'Lucía Hernández'
-#16  clave 6 (5aeaca16401bd553)  voto: Ana Martínez
-     cifrado: 75f527ebeaea5cb6dd4a9757b725a0071ccfefeb...
+#16  clave 6 (9310c11a98c7b076)  voto: Ana Martínez
+     cifrado: 1e8ae5862536abc52a688f8d4d776c0c18511de6...
   [OK]    descifrado = 'Ana Martínez'
-#17  clave 6 (5aeaca16401bd553)  voto: Carlos Rivera
-     cifrado: 42ae9250bf03c7b9c55a75a0a3584357371575c4...
+#17  clave 6 (9310c11a98c7b076)  voto: Carlos Rivera
+     cifrado: 8a7b3f13e79a5ada5bbda496c9c2c1ad74e99feb...
   [OK]    descifrado = 'Carlos Rivera'
-#18  clave 6 (5aeaca16401bd553)  voto: Lucía Hernández
-     cifrado: 0d6aa84b1d5912a3df94a7ce8b1acc03ce8a4c8b...
+#18  clave 6 (9310c11a98c7b076)  voto: Lucía Hernández
+     cifrado: eff8aac56c6855c6e9953929efe31f8d6d346456...
   [OK]    descifrado = 'Lucía Hernández'
 
 Prueba extra: el mismo voto cifrado dos veces da resultados distintos
@@ -73,16 +73,21 @@ B) SITUACIONES DE LA ELECCION
 1. Emision de un voto valido
    respuesta: Tu voto fue emitido y guardado cifrado en la urna.
   [OK]    el voto fue aceptado
-2. Intento de votar dos veces con el mismo carnet
-   respuesta: Este carnet ya votó. No se puede votar dos veces.
+2. Intento de votar dos veces con el mismo DUI
+   respuesta: Este DUI ya votó. No se puede votar dos veces.
   [OK]    el segundo voto fue rechazado
-  [OK]    tambien se rechaza escrito con guion y minusculas
+  [OK]    tambien se rechaza escrito sin guion y con espacios
   [OK]    en la urna sigue habiendo 1 voto
+   Validacion del DUI
+   respuesta: El DUI no es válido. Revisa que tenga el formato 00000000-0.
+  [OK]    un DUI con el digito verificador equivocado es rechazado
+  [OK]    un DUI incompleto es rechazado
+  [OK]    el DUI 00016297-5 es valido
 3. Almacenamiento de un voto cifrado
-   papeleta guardada: {"papeleta": "C0C93707", "nonce": "00/TgBsYGPpTlSyd", "voto_cifrado": "1uXnne+HP6Ab8MJISy5...
+   papeleta guardada: {"papeleta": "89F806FD", "nonce": "qHhbgEt5WwbtUcvI", "voto_cifrado": "LHkSo/Mmrz1ENwlTDn/...
   [OK]    el nombre del candidato no aparece en urna.json
-  [OK]    el carnet no aparece en urna.json
-  [OK]    el carnet no aparece en texto plano en votantes.json
+  [OK]    el DUI no aparece en urna.json
+  [OK]    el DUI no aparece en texto plano en votantes.json
 4. Descifrado correcto de un voto
    voto descifrado: Carlos Rivera
   [OK]    el voto descifrado es igual al original
@@ -100,4 +105,4 @@ B) SITUACIONES DE LA ELECCION
   [OK]    al modificar una papeleta el hash lo detecta
 
 ======================================================================
-RESUMEN: 34 pruebas aprobadas, 0 fallidas
+RESUMEN: 37 pruebas aprobadas, 0 fallidas

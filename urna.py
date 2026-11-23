@@ -1,7 +1,7 @@
 # La urna electronica y el control de votantes.
 #
 # Todo se guarda en archivos JSON dentro de la carpeta "datos":
-#   - votantes.json -> solo la huella SHA-256 de los carnets que ya votaron
+#   - votantes.json -> solo la huella SHA-256 de los DUI que ya votaron
 #   - urna.json     -> los votos cifrados, sin ningun dato del votante
 #   - eleccion.json -> si la votacion sigue abierta o ya se cerro
 #
@@ -66,20 +66,42 @@ def cerrar_eleccion():
 
 # ---------- control de votantes ----------
 
-def limpiar_carnet(carnet):
-    # quito espacios y guiones para que "12345-6" y "123456" cuenten igual
-    return carnet.strip().upper().replace("-", "").replace(" ", "")
+def limpiar_dui(dui):
+    # dejo solo los numeros, asi "01234567-8" y "012345678" cuentan igual
+    return "".join(c for c in dui if c.isdigit())
 
 
-def ya_voto(carnet):
-    huella = cripto.calcular_hash(limpiar_carnet(carnet))
+def dui_valido(dui):
+    """Revisa que el DUI tenga 9 numeros y que el digito verificador cuadre.
+
+    El DUI salvadoreño es 00000000-0. El ultimo numero se calcula asi:
+    cada uno de los primeros 8 digitos se multiplica por 9, 8, 7, ..., 2,
+    se suman los resultados y el verificador es 10 menos el residuo de
+    dividir esa suma entre 10 (si da 10, el verificador es 0).
+    """
+    numeros = limpiar_dui(dui)
+    if len(numeros) != 9:
+        return False
+
+    suma = 0
+    peso = 9
+    for digito in numeros[:8]:
+        suma += int(digito) * peso
+        peso -= 1
+
+    verificador = (10 - suma % 10) % 10
+    return verificador == int(numeros[8])
+
+
+def ya_voto(dui):
+    huella = cripto.calcular_hash(limpiar_dui(dui))
     return huella in leer_json(RUTA_VOTANTES, [])
 
 
-def marcar_como_votante(carnet):
-    # no guardo el carnet tal cual, solo su hash
+def marcar_como_votante(dui):
+    # no guardo el DUI tal cual, solo su hash
     votantes = leer_json(RUTA_VOTANTES, [])
-    votantes.append(cripto.calcular_hash(limpiar_carnet(carnet)))
+    votantes.append(cripto.calcular_hash(limpiar_dui(dui)))
     escribir_json(RUTA_VOTANTES, votantes)
 
 
@@ -118,25 +140,28 @@ def guardar_en_urna(paquete):
     return entrada
 
 
-def emitir_voto(carnet, candidato, clave_publica):
+def emitir_voto(dui, candidato, clave_publica):
     """Hace todo el proceso de votar y devuelve (ok, mensaje, pasos, entrada)."""
     if not estado_eleccion()["abierta"]:
         return False, "La votación ya fue cerrada.", None, None
 
-    if limpiar_carnet(carnet) == "":
-        return False, "Escribe tu número de carnet.", None, None
+    if limpiar_dui(dui) == "":
+        return False, "Escribe tu número de DUI.", None, None
+
+    if not dui_valido(dui):
+        return False, "El DUI no es válido. Revisa que tenga el formato 00000000-0.", None, None
 
     if candidato not in CANDIDATOS:
         return False, "Ese candidato no existe.", None, None
 
-    if ya_voto(carnet):
-        return False, "Este carnet ya votó. No se puede votar dos veces.", None, None
+    if ya_voto(dui):
+        return False, "Este DUI ya votó. No se puede votar dos veces.", None, None
 
     paquete, pasos = cripto.cifrar_voto(candidato, clave_publica)
     entrada = guardar_en_urna(paquete)
 
     # se marca hasta el final, por si algo fallo antes no se pierde el derecho a votar
-    marcar_como_votante(carnet)
+    marcar_como_votante(dui)
     return True, "Tu voto fue emitido y guardado cifrado en la urna.", pasos, entrada
 
 

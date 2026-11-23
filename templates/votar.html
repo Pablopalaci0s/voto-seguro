@@ -19,8 +19,11 @@
     <div class="bloque">
         <span class="numero-paso">1</span>
         <div class="bloque-cuerpo">
-            <label for="carnet" class="etiqueta">Tu número de carnet</label>
-            <input type="text" id="carnet" name="carnet" placeholder="Ej. PP24001" autocomplete="off" required>
+            <label for="dui" class="etiqueta">Número de DUI</label>
+            <input type="text" id="dui" name="dui" placeholder="00000000-0" maxlength="10"
+                   inputmode="numeric" pattern="[0-9]{8}-?[0-9]" autocomplete="off" required
+                   title="El DUI tiene 8 números, un guion y el dígito verificador">
+            <p class="nota">Escribe los 9 números de tu Documento Único de Identidad.</p>
         </div>
     </div>
 
@@ -49,7 +52,7 @@
         <span class="numero-paso">3</span>
         <div class="bloque-cuerpo">
             <button type="submit" class="boton grande">🔒 Cifrar y emitir voto</button>
-            <p class="nota">Solo se puede votar una vez por carnet.</p>
+            <p class="nota">Solo se puede votar una vez por DUI.</p>
         </div>
     </div>
 

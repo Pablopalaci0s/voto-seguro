@@ -110,27 +110,35 @@ privada, publica = cripto.generar_claves()
 urna.iniciar_eleccion()
 
 escribir("1. Emision de un voto valido")
-ok, mensaje, pasos, entrada = urna.emitir_voto("PP24001", "Carlos Rivera", publica)
+ok, mensaje, pasos, entrada = urna.emitir_voto("52601815-7", "Carlos Rivera", publica)
 escribir("   respuesta: " + mensaje)
 revisar("el voto fue aceptado", ok)
 
-escribir("2. Intento de votar dos veces con el mismo carnet")
-ok2, mensaje2, _, _ = urna.emitir_voto("PP24001", "Ana Martínez", publica)
+escribir("2. Intento de votar dos veces con el mismo DUI")
+ok2, mensaje2, _, _ = urna.emitir_voto("52601815-7", "Ana Martínez", publica)
 escribir("   respuesta: " + mensaje2)
 revisar("el segundo voto fue rechazado", not ok2)
-ok3, mensaje3, _, _ = urna.emitir_voto(" pp-24001 ", "Ana Martínez", publica)
-revisar("tambien se rechaza escrito con guion y minusculas", not ok3)
+ok3, mensaje3, _, _ = urna.emitir_voto(" 526018157 ", "Ana Martínez", publica)
+revisar("tambien se rechaza escrito sin guion y con espacios", not ok3)
 revisar("en la urna sigue habiendo 1 voto", urna.total_votos() == 1)
+
+escribir("   Validacion del DUI")
+okd, mensajed, _, _ = urna.emitir_voto("52601815-3", "Ana Martínez", publica)
+escribir("   respuesta: " + mensajed)
+revisar("un DUI con el digito verificador equivocado es rechazado", not okd)
+okd2, _, _, _ = urna.emitir_voto("1234", "Ana Martínez", publica)
+revisar("un DUI incompleto es rechazado", not okd2)
+revisar("el DUI 00016297-5 es valido", urna.dui_valido("00016297-5"))
 
 escribir("3. Almacenamiento de un voto cifrado")
 with open(urna.RUTA_URNA, "r", encoding="utf-8") as f:
     texto_urna = f.read()
 escribir("   papeleta guardada: " + json.dumps(urna.leer_urna()[0])[:90] + "...")
 revisar("el nombre del candidato no aparece en urna.json", "Carlos Rivera" not in texto_urna)
-revisar("el carnet no aparece en urna.json", "PP24001" not in texto_urna)
+revisar("el DUI no aparece en urna.json", "52601815" not in texto_urna)
 with open(urna.RUTA_VOTANTES, "r", encoding="utf-8") as f:
     texto_votantes = f.read()
-revisar("el carnet no aparece en texto plano en votantes.json", "PP24001" not in texto_votantes)
+revisar("el DUI no aparece en texto plano en votantes.json", "52601815" not in texto_votantes)
 
 escribir("4. Descifrado correcto de un voto")
 voto = cripto.descifrar_voto(entrada, privada)
@@ -140,15 +148,15 @@ revisar("el voto descifrado es igual al original", voto == pasos["voto_original"
 escribir("5. Finalizacion de la eleccion y resultados")
 # metemos mas votos para que el conteo tenga sentido
 mas_votos = [
-    ("PP24002", "Ana Martínez"), ("PP24003", "Ana Martínez"),
-    ("PP24004", "Lucía Hernández"), ("PP24005", "Carlos Rivera"),
-    ("PP24006", "Ana Martínez"), ("PP24007", "Lucía Hernández"),
+    ("90830166-1", "Ana Martínez"), ("13186091-3", "Ana Martínez"),
+    ("39099603-2", "Lucía Hernández"), ("08246281-4", "Carlos Rivera"),
+    ("94821993-5", "Ana Martínez"), ("51819093-7", "Lucía Hernández"),
 ]
-for carnet, candidato in mas_votos:
-    urna.emitir_voto(carnet, candidato, publica)
+for dui, candidato in mas_votos:
+    urna.emitir_voto(dui, candidato, publica)
 
 urna.cerrar_eleccion()
-okc, mensajec, _, _ = urna.emitir_voto("PP24099", "Ana Martínez", publica)
+okc, mensajec, _, _ = urna.emitir_voto("78657975-9", "Ana Martínez", publica)
 revisar("despues de cerrar ya no se puede votar", not okc)
 
 resultado = urna.escrutinio(privada)

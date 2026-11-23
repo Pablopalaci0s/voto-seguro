@@ -37,6 +37,8 @@ def datos_generales():
         "eleccion": urna.estado_eleccion(),
         "total_urna": urna.total_votos(),
         "huella_clave": cripto.huella_clave_publica(publica),
+        # si alguien pone static/logo.png, se usa ese logo en el encabezado
+        "hay_logo": os.path.exists(os.path.join(app.static_folder, "logo.png")),
     }
 
 
@@ -48,14 +50,14 @@ def votar():
     privada, publica = obtener_claves()
 
     if request.method == "POST":
-        carnet = request.form.get("carnet", "")
+        dui = request.form.get("dui", "")
         candidato = request.form.get("candidato")
 
         if candidato is None:
             flash("Selecciona un candidato antes de votar.", "error")
             return redirect(url_for("votar"))
 
-        ok, mensaje, pasos, entrada = urna.emitir_voto(carnet, candidato, publica)
+        ok, mensaje, pasos, entrada = urna.emitir_voto(dui, candidato, publica)
 
         if not ok:
             flash(mensaje, "error")

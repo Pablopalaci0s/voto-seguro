@@ -29,6 +29,21 @@ python pruebas.py
 
 El resultado queda guardado en `evidencias/resultado_pruebas.txt`.
 
+## DUI de prueba
+
+El sistema revisa el dígito verificador del DUI. Estos números son inventados pero
+válidos, sirven para la demostración:
+
+```
+52601815-7   90830166-1   13186091-3   39099603-2
+08246281-4   94821993-5   51819093-7   78657975-9
+```
+
+## Logo
+
+Si existe el archivo `static/logo.png`, se muestra en el encabezado. Si no, aparece
+un escudo dibujado con SVG.
+
 ## Archivos
 
 | Archivo | Qué hace |
