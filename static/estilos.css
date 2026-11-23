@@ -182,30 +182,36 @@ input[type="text"] {
 
 /* ---------- recorrido del voto ---------- */
 
-.exito-grande { display: flex; align-items: center; gap: 18px; }
-.exito-grande .boton { margin-left: auto; }
-.exito-icono {
-    width: 52px;
-    height: 52px;
-    line-height: 52px;
-    text-align: center;
+/* comprobante de "voto enviado", parecido al de una app de pagos */
+.confirmacion { text-align: center; padding: 36px 24px; }
+.cheque {
+    display: inline-block;
+    width: 80px;
+    height: 80px;
+    line-height: 80px;
     border-radius: 50%;
-    background: #D1FAE5;
-    color: #059669;
-    font-size: 1.6rem;
+    background: #059669;
+    color: white;
+    font-size: 2.6rem;
     font-weight: bold;
+    margin-bottom: 14px;
+    animation: aparecer 0.5s;
 }
-
-/* el candado viaja del equipo del votante al servidor */
-.envio { display: flex; align-items: center; gap: 16px; }
-.punto { text-align: center; color: #64748B; font-size: 0.85rem; }
-.punto-icono { font-size: 2rem; }
-.camino { flex: 1; position: relative; border-top: 3px dashed #CBD5E1; }
-.sobre { position: absolute; top: -16px; font-size: 1.3rem; animation: viajar 1.5s forwards; }
-@keyframes viajar {
-    from { left: 0%; }
-    to { left: 95%; }
+@keyframes aparecer {
+    0%   { transform: scale(0); }
+    70%  { transform: scale(1.15); }
+    100% { transform: scale(1); }
 }
+.comprobante {
+    max-width: 420px;
+    margin: 20px auto;
+    border-top: 1px dashed #CBD5E1;
+    border-bottom: 1px dashed #CBD5E1;
+    padding: 10px 0;
+    text-align: left;
+}
+.comprobante .fila { display: flex; justify-content: space-between; padding: 6px 0; }
+.comprobante span { color: #64748B; }
 
 .titulo-seccion { margin: 30px 0 16px 0; }
 .linea-tiempo { list-style: none; padding: 0; margin: 0; }
@@ -299,6 +305,4 @@ summary { cursor: pointer; color: #1A3A6E; }
 @media (max-width: 800px) {
     .candidatos { grid-template-columns: repeat(2, 1fr); }
     .cifras, .cifras.tres, .pie-interior { grid-template-columns: 1fr; }
-    .exito-grande { flex-direction: column; text-align: center; }
-    .exito-grande .boton { margin-left: 0; }
 }

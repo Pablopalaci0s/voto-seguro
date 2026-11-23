@@ -5,6 +5,7 @@
 # cripto.py y el manejo de la urna en urna.py.
 
 import json
+from datetime import datetime
 
 from flask import Flask, render_template, request, redirect
 
@@ -69,6 +70,7 @@ def votar():
         entrada_json=json.dumps(entrada, indent=2),
         descifrado=descifrado,
         coincide=(descifrado == pasos["voto_original"]),
+        hora=datetime.now().strftime("%d/%m/%Y %H:%M"),
     )
 
 

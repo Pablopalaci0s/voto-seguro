@@ -1,28 +1,20 @@
 {% extends "base.html" %}
 {% block contenido %}
 
-<section class="tarjeta exito-grande">
-    <div class="exito-icono">✓</div>
-    <div>
-        <h1>¡Tu voto fue emitido!</h1>
-        <p>Comprobante de papeleta: <strong class="mono">{{ entrada.papeleta }}</strong></p>
-    </div>
-    <a class="boton secundario" href="/">Siguiente votante</a>
-</section>
+<!-- confirmacion tipo comprobante, como cuando se hace un pago -->
+<section class="tarjeta confirmacion">
+    <div class="cheque">✓</div>
+    <h1>Voto enviado</h1>
+    <p class="suave">Tu voto fue cifrado y guardado en la urna electrónica.</p>
 
-<!-- animacion del envio: el voto viaja cerrado del votante al servidor -->
-<section class="envio tarjeta">
-    <div class="punto">
-        <div class="punto-icono">💻</div>
-        <span>Tu equipo</span>
+    <div class="comprobante">
+        <div class="fila"><span>Papeleta</span><strong class="mono">{{ entrada.papeleta }}</strong></div>
+        <div class="fila"><span>Fecha y hora</span><strong>{{ hora }}</strong></div>
+        <div class="fila"><span>Cifrado</span><strong>RSA-OAEP + AES-GCM</strong></div>
+        <div class="fila"><span>Huella SHA-256</span><strong class="mono">{{ entrada.hash[:16] }}…</strong></div>
     </div>
-    <div class="camino">
-        <span class="sobre">🔒</span>
-    </div>
-    <div class="punto">
-        <div class="punto-icono">🗄️</div>
-        <span>Servidor</span>
-    </div>
+
+    <a class="boton" href="/">Siguiente votante</a>
 </section>
 
 <h2 class="titulo-seccion">Recorrido de tu voto</h2>

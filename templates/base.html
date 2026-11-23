@@ -25,7 +25,7 @@
                 {% else %}
                     <span class="pildora roja">● Votación cerrada</span>
                 {% endif %}
-                <span class="pildora gris">{{ total_urna }} votos en urna</span>
+                <span class="pildora gris">{{ total_urna }} {{ 'voto' if total_urna == 1 else 'votos' }} en urna</span>
             </div>
         </div>
     </header>
