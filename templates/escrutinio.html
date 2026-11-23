@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block contenido %}
+
+<section class="portada">
+    <h1>Escrutinio</h1>
+    <p>Se abren las papeletas con la llave privada del tribunal y se cuentan los votos.</p>
+</section>
+
+{% if resultado is none %}
+
+    <div class="tarjeta centrado">
+        <h2>La votación sigue abierta</h2>
+        <p class="suave">Para contar los votos primero hay que cerrarla. Después ya no se aceptan más votos.</p>
+        <form method="post" action="{{ url_for('cerrar') }}"
+              onsubmit="return confirm('¿Seguro que quieres cerrar la votación?');">
+            <button class="boton grande" type="submit">Finalizar votación</button>
+        </form>
+    </div>
+
+{% else %}
+
+    {% if ganadores|length == 1 %}
+        <div class="tarjeta ganador">
+            <span class="ganador-etiqueta">Ganador</span>
+            <span class="ganador-nombre">{{ ganadores[0] }}</span>
+            <span class="suave">{{ mayor }} {{ 'voto' if mayor == 1 else 'votos' }}</span>
+        </div>
+    {% elif ganadores|length > 1 %}
+        <div class="tarjeta ganador">
+            <span class="ganador-etiqueta">Empate</span>
+            <span class="ganador-nombre">{{ ganadores|join(' y ') }}</span>
+        </div>
+    {% else %}
+        <div class="aviso">No hubo votos en esta elección.</div>
+    {% endif %}
+
+    <div class="tarjeta">
+        <h2>Resultados</h2>
+        {% for c in candidatos %}
+        <div class="resultado color{{ loop.index0 }}">
+            <div class="resultado-fila">
+                <span class="resultado-nombre">{{ c }}</span>
+                <span class="resultado-votos">{{ resultado.conteo[c] }} · {{ porcentajes[c] }}%</span>
+            </div>
+            <div class="barra-fondo">
+                <div class="barra-relleno" style="width: {{ porcentajes[c] }}%"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="tarjeta">
+        <h2>Verificación</h2>
+        <div class="cifras tres">
+            <div class="cifra">
+                <span class="cifra-numero">{{ resultado.votantes }}</span>
+                <span class="cifra-texto">votantes que participaron</span>
+            </div>
+            <div class="cifra">
+                <span class="cifra-numero">{{ resultado.registrados }}</span>
+                <span class="cifra-texto">papeletas en la urna</span>
+            </div>
+            <div class="cifra">
+                <span class="cifra-numero">{{ resultado.contados }}</span>
+                <span class="cifra-texto">votos contados</span>
+            </div>
+        </div>
+        {% if cuadra %}
+            <p class="correcto">✓ Los votos registrados coinciden con los votos contados</p>
+        {% else %}
+            <p class="incorrecto">✗ Hay diferencia entre los votos registrados y los contados</p>
+        {% endif %}
+        {% for error in resultado.errores %}
+            <div class="aviso error">{{ error }}</div>
+        {% endfor %}
+
+        <details>
+            <summary>Ver cada papeleta descifrada</summary>
+            <div class="tabla-envoltura">
+                <table class="tabla">
+                    <thead><tr><th>Papeleta</th><th>Cifrado</th><th>Descifrado</th></tr></thead>
+                    <tbody>
+                        {% for d in resultado.detalle %}
+                        <tr>
+                            <td class="mono">{{ d.papeleta }}</td>
+                            <td class="mono suave">{{ d.voto_cifrado }}</td>
+                            <td>{{ d.voto_descifrado }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </div>
+
+    <p class="nota">Votación iniciada {{ eleccion.inicio }} · cerrada {{ eleccion.cierre }}</p>
+
+{% endif %}
+
+{% endblock %}

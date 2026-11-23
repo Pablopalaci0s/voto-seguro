@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block contenido %}
+
+<section class="portada">
+    <h1>Urna electrónica</h1>
+    <p>Todas las papeletas están cifradas y no tienen ningún dato del votante.</p>
+</section>
+
+<div class="cifras">
+    <div class="tarjeta cifra">
+        <span class="cifra-numero">{{ papeletas|length }}</span>
+        <span class="cifra-texto">papeletas en la urna</span>
+    </div>
+    <div class="tarjeta cifra">
+        <span class="cifra-numero">{{ votantes }}</span>
+        <span class="cifra-texto">carnets que ya votaron</span>
+    </div>
+</div>
+
+{% if malas is not none %}
+    {% if malas|length == 0 %}
+        <div class="aviso ok">Todas las papeletas están intactas. Ningún hash cambió.</div>
+    {% else %}
+        <div class="aviso error">Papeletas alteradas: {{ malas|join(', ') }}</div>
+    {% endif %}
+{% endif %}
+
+<div class="tarjeta">
+    <div class="tarjeta-titulo">
+        <h2>Papeletas</h2>
+        {% if papeletas %}
+            <a class="boton secundario" href="{{ url_for('ver_urna', verificar=1) }}">Verificar integridad</a>
+        {% endif %}
+    </div>
+
+    {% if papeletas %}
+    <div class="tabla-envoltura">
+        <table class="tabla">
+            <thead>
+                <tr><th>Papeleta</th><th>Voto cifrado</th><th>Hash SHA-256</th></tr>
+            </thead>
+            <tbody>
+                {% for p in papeletas %}
+                <tr>
+                    <td class="mono">{{ p.papeleta }}</td>
+                    <td class="mono suave">{{ p.voto_cifrado[:28] }}…</td>
+                    <td class="mono suave">{{ p.hash[:20] }}…</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="suave">La urna está vacía.</p>
+    {% endif %}
+</div>
+
+<p class="nota">Los carnets se guardan en otro archivo y solo como hash, así no se pueden unir con las papeletas.</p>
+
+{% endblock %}

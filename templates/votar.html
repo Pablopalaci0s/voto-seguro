@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block contenido %}
+
+<section class="portada">
+    <h1>Elección estudiantil 2026</h1>
+    <p>Tu voto se cifra en tu equipo antes de llegar a la urna. Nadie puede ver por quién votaste.</p>
+</section>
+
+{% if not eleccion.abierta %}
+    <div class="tarjeta centrado">
+        <h2>La votación ya terminó</h2>
+        <p class="suave">Ya no se aceptan más votos.</p>
+        <a class="boton" href="{{ url_for('escrutinio') }}">Ver resultados</a>
+    </div>
+{% else %}
+
+<form method="post" class="tarjeta formulario">
+
+    <div class="bloque">
+        <span class="numero-paso">1</span>
+        <div class="bloque-cuerpo">
+            <label for="carnet" class="etiqueta">Tu número de carnet</label>
+            <input type="text" id="carnet" name="carnet" placeholder="Ej. PP24001" autocomplete="off" required>
+        </div>
+    </div>
+
+    <div class="bloque">
+        <span class="numero-paso">2</span>
+        <div class="bloque-cuerpo">
+            <span class="etiqueta">Elige un candidato</span>
+
+            <div class="candidatos">
+                {% for c in candidatos %}
+                <label class="candidato color{{ loop.index0 }}">
+                    <input type="radio" name="candidato" value="{{ c }}">
+                    <span class="candidato-caja">
+                        <span class="check">✓</span>
+                        <span class="avatar">{{ c.split()[0][0] }}{{ c.split()[-1][0] }}</span>
+                        <span class="candidato-nombre">{{ c }}</span>
+                        <span class="candidato-lista">Lista {{ loop.index }}</span>
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bloque">
+        <span class="numero-paso">3</span>
+        <div class="bloque-cuerpo">
+            <button type="submit" class="boton grande">🔒 Cifrar y emitir voto</button>
+            <p class="nota">Solo se puede votar una vez por carnet.</p>
+        </div>
+    </div>
+
+</form>
+{% endif %}
+
+{% endblock %}

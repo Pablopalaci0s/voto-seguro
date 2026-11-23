@@ -1,0 +1,443 @@
+/* Estilos de Voto Seguro
+   Colores principales: azul marino para lo importante, gris claro de fondo
+   y un color distinto para cada candidato. */
+
+:root {
+    --fondo: #F5F7FB;
+    --blanco: #FFFFFF;
+    --texto: #0F172A;
+    --suave: #64748B;
+    --borde: #E2E8F0;
+    --azul: #1E3A8A;
+    --azul-claro: #E0E7FF;
+    --verde: #059669;
+    --rojo: #DC2626;
+
+    /* un color para cada candidato */
+    --cand0: #4F46E5;
+    --cand1: #0D9488;
+    --cand2: #EA580C;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+h1, h2, h3 { margin: 0 0 8px 0; line-height: 1.2; }
+h2 { font-size: 1.2rem; }
+p { margin: 0 0 10px 0; }
+
+.mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+.suave { color: var(--suave); }
+.centrado { text-align: center; }
+
+/* ---------- barra de arriba ---------- */
+
+.barra {
+    background: var(--blanco);
+    border-bottom: 1px solid var(--borde);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.barra-interior {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+.logo {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--azul);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.menu { display: flex; gap: 4px; flex: 1; }
+.menu a {
+    color: var(--suave);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+.menu a:hover { background: var(--fondo); color: var(--texto); }
+.menu a.activo { background: var(--azul-claro); color: var(--azul); }
+
+.estado { display: flex; gap: 8px; }
+.pildora {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.pildora.verde { background: #D1FAE5; color: var(--verde); }
+.pildora.roja  { background: #FEE2E2; color: var(--rojo); }
+.pildora.gris  { background: var(--fondo); color: var(--suave); }
+
+/* ---------- estructura general ---------- */
+
+.contenedor {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 20px 20px;
+}
+.portada { margin-bottom: 24px; }
+.portada h1 { font-size: 2rem; }
+.portada p { color: var(--suave); font-size: 1.05rem; }
+
+.tarjeta {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+.tarjeta-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.pie {
+    text-align: center;
+    color: var(--suave);
+    font-size: 0.8rem;
+    padding: 30px 20px;
+}
+
+/* ---------- botones y avisos ---------- */
+
+.boton {
+    display: inline-block;
+    background: var(--azul);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.boton:hover { background: #172C6B; }
+.boton.grande { padding: 14px 28px; font-size: 1.05rem; }
+.boton.secundario { background: var(--blanco); color: var(--azul); border: 1px solid var(--borde); }
+.boton.secundario:hover { background: var(--fondo); }
+.boton.peligro { background: var(--rojo); }
+.boton.peligro:hover { background: #B91C1C; }
+
+.aviso {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    background: var(--azul-claro);
+    color: var(--azul);
+    font-weight: 500;
+}
+.aviso.error { background: #FEE2E2; color: var(--rojo); }
+.aviso.ok    { background: #D1FAE5; color: var(--verde); }
+
+.nota { color: var(--suave); font-size: 0.85rem; margin-top: 8px; }
+.correcto   { color: var(--verde); font-weight: 600; margin-top: 10px; }
+.incorrecto { color: var(--rojo); font-weight: 600; margin-top: 10px; }
+.enlace { color: var(--azul); font-weight: 600; text-decoration: none; }
+
+/* ---------- formulario de voto ---------- */
+
+.formulario { padding: 8px 24px; }
+.bloque {
+    display: flex;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--borde);
+}
+.bloque:last-child { border-bottom: none; }
+.bloque-cuerpo { flex: 1; }
+.numero-paso {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--azul);
+    color: white;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+}
+.etiqueta { display: block; font-weight: 600; margin: 3px 0 10px 0; }
+
+input[type="text"] {
+    width: 100%;
+    max-width: 340px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--fondo);
+}
+input[type="text"]:focus { outline: 2px solid var(--azul); background: var(--blanco); }
+
+/* tarjetas de candidatos: el radio se esconde y se marca toda la tarjeta */
+.candidatos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+.candidato input { position: absolute; opacity: 0; }
+.candidato { --color: var(--cand0); cursor: pointer; }
+.candidato.color1 { --color: var(--cand1); }
+.candidato.color2 { --color: var(--cand2); }
+
+.candidato-caja {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 22px 12px 18px 12px;
+    border: 2px solid var(--borde);
+    border-radius: 14px;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.candidato:hover .candidato-caja { border-color: var(--color); transform: translateY(-2px); }
+
+.avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--color);
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+}
+.candidato-nombre { font-weight: 600; text-align: center; }
+.candidato-lista { color: var(--suave); font-size: 0.85rem; }
+
+.check {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--color);
+    color: white;
+    font-size: 0.8rem;
+    display: none;
+    align-items: center; justify-content: center;
+}
+.candidato input:checked + .candidato-caja {
+    border-color: var(--color);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color) 15%, transparent);
+}
+.candidato input:checked + .candidato-caja .check { display: flex; }
+.candidato input:focus-visible + .candidato-caja { outline: 2px solid var(--azul); }
+
+/* ---------- recorrido ---------- */
+
+.exito-grande {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.exito-grande h1 { font-size: 1.5rem; }
+.exito-grande p { margin: 0; color: var(--suave); }
+.exito-grande .boton { margin-left: auto; }
+.exito-icono {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: #D1FAE5;
+    color: var(--verde);
+    font-size: 1.6rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+
+/* animacion del candado viajando al servidor */
+.envio {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 32px;
+}
+.punto { text-align: center; color: var(--suave); font-size: 0.85rem; }
+.punto-icono {
+    width: 54px; height: 54px;
+    border-radius: 14px;
+    background: var(--fondo);
+    font-size: 1.6rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 4px;
+}
+.camino {
+    flex: 1;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--borde) 0 10px, transparent 10px 18px);
+    position: relative;
+}
+.sobre {
+    position: absolute;
+    top: -14px;
+    font-size: 1.3rem;
+    animation: viajar 1.6s ease-in-out forwards;
+}
+@keyframes viajar {
+    from { left: 0; }
+    to   { left: calc(100% - 24px); }
+}
+
+.titulo-seccion { margin: 30px 0 16px 0; font-size: 1.3rem; }
+
+.linea-tiempo {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+}
+/* la linea vertical que une los pasos */
+.linea-tiempo::before {
+    content: "";
+    position: absolute;
+    left: 17px; top: 10px; bottom: 10px;
+    width: 2px;
+    background: var(--borde);
+}
+.paso {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: aparecer 0.4s ease-out forwards;
+    animation-delay: var(--retraso);
+}
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.paso-circulo {
+    position: relative;
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--azul);
+    color: white;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+}
+.paso-caja {
+    flex: 1;
+    min-width: 0;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 16px 20px;
+}
+.paso-caja h3 { font-size: 1.05rem; }
+.paso-caja p { color: var(--suave); }
+
+.dato {
+    display: inline-block;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.dato.grande-dato { font-family: inherit; font-size: 1.1rem; font-weight: 600; }
+
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--azul); font-size: 0.9rem; font-weight: 500; }
+.bloque-codigo {
+    display: block;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    background: #0F172A;
+    color: #E2E8F0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin: 4px 0 10px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- urna y escrutinio ---------- */
+
+.cifras {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 4px;
+}
+.cifras.tres { grid-template-columns: repeat(3, 1fr); }
+.cifra { display: flex; flex-direction: column; }
+.cifra-numero { font-size: 2rem; font-weight: 700; color: var(--azul); }
+.cifra-texto { color: var(--suave); font-size: 0.9rem; }
+
+.tabla-envoltura { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tabla th {
+    text-align: left;
+    color: var(--suave);
+    font-weight: 600;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--borde);
+}
+.tabla td { padding: 10px 8px; border-bottom: 1px solid var(--borde); }
+
+.ganador {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--azul);
+    border: none;
+    color: white;
+    padding: 28px;
+}
+.ganador .suave { color: #C7D2FE; }
+.ganador-etiqueta { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; color: #C7D2FE; }
+.ganador-nombre { font-size: 1.8rem; font-weight: 700; }
+
+.resultado { --color: var(--cand0); margin: 16px 0; }
+.resultado.color1 { --color: var(--cand1); }
+.resultado.color2 { --color: var(--cand2); }
+.resultado-fila { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.resultado-nombre { font-weight: 600; }
+.resultado-votos { color: var(--suave); }
+.barra-fondo { height: 14px; background: var(--fondo); border-radius: 999px; overflow: hidden; }
+.barra-relleno {
+    height: 100%;
+    background: var(--color);
+    border-radius: 999px;
+    animation: crecer 0.8s ease-out;
+}
+@keyframes crecer { from { width: 0; } }
+
+.casilla { display: flex; gap: 8px; align-items: center; margin: 14px 0; }
+
+/* ---------- celulares ---------- */
+
+@media (max-width: 700px) {
+    .barra-interior { flex-wrap: wrap; gap: 10px; }
+    .menu { order: 3; width: 100%; overflow-x: auto; }
+    .candidatos, .cifras, .cifras.tres { grid-template-columns: 1fr; }
+    .exito-grande { flex-direction: column; text-align: center; }
+    .exito-grande .boton { margin-left: 0; }
+}
+
+/* si la persona prefiere menos movimiento, se quitan las animaciones */
+@media (prefers-reduced-motion: reduce) {
+    .paso { animation: none; opacity: 1; }
+    .sobre, .barra-relleno { animation: none; }
+    .sobre { left: calc(100% - 24px); }
+}

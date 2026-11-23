@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Voto Seguro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+
+    <!-- barra de arriba con el menu -->
+    <header class="barra">
+        <div class="barra-interior">
+            <a class="logo" href="{{ url_for('votar') }}">
+                <span class="logo-icono">🗳️</span> Voto Seguro
+            </a>
+
+            <nav class="menu">
+                <a href="{{ url_for('votar') }}" class="{{ 'activo' if request.endpoint in ['votar', 'recorrido'] }}">Votar</a>
+                <a href="{{ url_for('ver_urna') }}" class="{{ 'activo' if request.endpoint == 'ver_urna' }}">Urna</a>
+                <a href="{{ url_for('escrutinio') }}" class="{{ 'activo' if request.endpoint == 'escrutinio' }}">Escrutinio</a>
+                <a href="{{ url_for('admin') }}" class="{{ 'activo' if request.endpoint == 'admin' }}">Admin</a>
+            </nav>
+
+            <div class="estado">
+                {% if eleccion.abierta %}
+                    <span class="pildora verde">● Abierta</span>
+                {% else %}
+                    <span class="pildora roja">● Cerrada</span>
+                {% endif %}
+                <span class="pildora gris">{{ total_urna }} {{ 'voto' if total_urna == 1 else 'votos' }}</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <!-- mensajes de error o de exito -->
+        {% for tipo, mensaje in get_flashed_messages(with_categories=true) %}
+            <div class="aviso {{ tipo }}">{{ mensaje }}</div>
+        {% endfor %}
+
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="pie">
+        Proyecto de Criptografía · Pablo Palacios · RSA-OAEP + AES-GCM · clave {{ huella_clave }}
+    </footer>
+
+</body>
+</html>

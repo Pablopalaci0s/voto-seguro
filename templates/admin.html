@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block contenido %}
+
+<section class="portada">
+    <h1>Administración</h1>
+    <p>Claves del tribunal electoral y reinicio de la elección.</p>
+</section>
+
+<div class="tarjeta">
+    <h2>Clave pública del tribunal</h2>
+    <p class="suave">Con esta clave se cifran los votos. Su huella es:</p>
+    <div class="dato">{{ huella_clave }}</div>
+    <details>
+        <summary>Ver clave pública completa</summary>
+        <pre class="bloque-codigo">{{ clave_publica }}</pre>
+    </details>
+</div>
+
+<div class="tarjeta">
+    <h2>Nueva elección</h2>
+    <p class="suave">Genera un par de claves RSA nuevo y vacía la urna y la lista de votantes.
+       Si se cambian las claves, los votos anteriores ya no se podrían abrir, por eso se borra todo.</p>
+
+    <form method="post">
+        <label class="casilla">
+            <input type="checkbox" name="confirmar" value="si">
+            Sí, quiero borrar todo y empezar una elección nueva
+        </label>
+        <button class="boton peligro" type="submit">Generar claves y reiniciar</button>
+    </form>
+</div>
+
+{% endblock %}

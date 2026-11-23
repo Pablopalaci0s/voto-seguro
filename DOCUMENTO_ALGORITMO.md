@@ -2,7 +2,7 @@
 
 **Autor:** Pablo Palacios
 **Lenguaje:** Python 3 con la librería `cryptography`
-**Interfaz:** Streamlit (página web local)
+**Interfaz:** página web local hecha con Flask, HTML y CSS
 
 ## 1. Arquitectura general
 
@@ -60,7 +60,7 @@ tiene una ventaja:
 
 ### ¿Cómo se comprueba que el voto descifrado es el original?
 
-- Después de votar, en la página **Votar** aparece el recorrido del voto: se descifra el último voto y se compara con el original.
+- Después de votar aparece la página **Recorrido de tu voto**: se descifra el último voto y se compara con el original.
 - En `pruebas.py` se hacen 18 combinaciones (6 pares de claves × 3 candidatos) y en
   todas se revisa que `descifrar(cifrar(voto)) == voto`.
 

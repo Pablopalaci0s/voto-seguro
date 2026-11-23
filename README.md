@@ -14,10 +14,12 @@ Necesitas Python 3.9 o más nuevo.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app.py
+python app.py
 ```
 
-Se abre solo en el navegador (http://localhost:8501).
+Después abre en el navegador: http://127.0.0.1:8000
+
+Para apagarlo, presiona `Ctrl + C` en la terminal.
 
 Para correr las pruebas:
 
@@ -31,7 +33,9 @@ El resultado queda guardado en `evidencias/resultado_pruebas.txt`.
 
 | Archivo | Qué hace |
 |---|---|
-| `app.py` | La interfaz (páginas de Votar, Urna, Escrutinio y Administración; el recorrido del voto aparece en Votar después de emitirlo) |
+| `app.py` | El servidor web con Flask (páginas de Votar, Urna, Escrutinio y Admin) |
+| `templates/` | Las páginas HTML. `recorrido.html` muestra el recorrido del voto después de votar |
+| `static/estilos.css` | Los colores y el diseño |
 | `cripto.py` | Generar claves, cifrar y descifrar votos, sacar hash SHA-256 |
 | `urna.py` | Guarda los votos cifrados, controla quién ya votó y hace el conteo |
 | `pruebas.py` | Las 18 combinaciones de voto y clave + las situaciones obligatorias |
