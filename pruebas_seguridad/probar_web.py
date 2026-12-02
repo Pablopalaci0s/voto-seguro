@@ -64,9 +64,20 @@ r = c.post("/", data={"dui": dui, "candidato": ids[1]})
 t = texto(r)
 ok("se emite el voto y se muestra la confirmación", "Voto enviado" in t)
 ok("Cache-Control: no-store en la confirmación", r.headers.get("Cache-Control") == "no-store")
-ok("la confirmación no descifra el voto (A7)", "Es igual al voto original" not in t)
+# A7: al votar, el unico descifrado tiene que estar dentro de un bloque
+# DEMOSTRACION de app.py. Asi, al borrar esos bloques para una eleccion real,
+# la clave privada solo se usa en el escrutinio. Se revisa el codigo, porque
+# mientras exista el recorrido la pagina siempre muestra el voto descifrado
+dentro, fuera = False, []
+for numero, linea in enumerate(open(os.path.join(P, "app.py"), encoding="utf-8"), 1):
+    if "INICIO DEMOSTRACION" in linea: dentro = True
+    if "descifrar_voto" in linea and not dentro: fuera.append(numero)
+    if "FIN DEMOSTRACION" in linea: dentro = False
+ok("A7: en app.py, descifrar_voto solo está dentro de bloques DEMOSTRACION", fuera == [])
 # ===== INICIO DEMOSTRACION: en una eleccion real se borra este bloque completo =====
-ok("el recorrido muestra el candidato y la segunda capa", "Salvador Ardón" in t and "Segunda capa en MySQL" in t)
+ok("el recorrido muestra las 6 etapas que pide la guía",
+   all(x in t for x in ("Voto original", "Cifrado", "Voto cifrado", "Urna electrónica", "Descifrado", "Escrutinio")))
+ok("el recorrido comprueba que el descifrado es igual al original", "✓ Es igual al voto original (Salvador Ardón)" in t)
 # ===== FIN DEMOSTRACION =====
 r = c.post("/", data={"dui": dui, "candidato": ids[0]})
 ok("segundo voto rechazado en la web", "ya votó" in texto(r))

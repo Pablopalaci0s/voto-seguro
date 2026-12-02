@@ -93,16 +93,19 @@ def votar():
     if not ok:
         return mostrar("votar.html", candidatos=candidatos_actuales(), error=mensaje)
 
-    # el voto se guardo bien, ahora muestro la confirmacion y su recorrido.
-    # Aqui ya NO se descifra: la clave privada solo se usa en el escrutinio
+    # el voto se guardo bien, ahora muestro la confirmacion y su recorrido
     pagina = mostrar(
         "recorrido.html",
         entrada=entrada,
         hora=datetime.now().strftime("%d/%m/%Y %H:%M"),
         # ===== INICIO DEMOSTRACION: en una eleccion real se borra este bloque completo =====
-        # los pasos del cifrado solo los usa el recorrido de recorrido.html
+        # los pasos del cifrado solo los usa el recorrido de recorrido.html.
+        # La etapa 5 (descifrado) la pide la guia del proyecto: se abre el voto
+        # con la clave privada para comprobar que es igual al original. En una
+        # eleccion real la clave privada solo se usaria en el escrutinio
         pasos=pasos,
         entrada_json=json.dumps(entrada, indent=2),
+        descifrado=cripto.descifrar_voto(entrada, privada),
         # ===== FIN DEMOSTRACION =====
     )
 
