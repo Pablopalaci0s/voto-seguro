@@ -16,6 +16,7 @@ import hashlib
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 
 # las rutas parten de la carpeta del proyecto, asi funciona desde donde sea
@@ -80,8 +81,10 @@ def calcular_sello(texto):
 def proteger_contrasena(contrasena, sal_hex=None):
     if sal_hex is None:
         sal_hex = os.urandom(16).hex()
-    resultado = hashlib.scrypt(contrasena.encode("utf-8"), salt=bytes.fromhex(sal_hex),
-                               n=2 ** 14, r=8, p=1, dklen=64)
+    # uso el scrypt de la libreria cryptography porque el de hashlib no
+    # existe en el Python que trae la Mac (le falta OpenSSL)
+    kdf = Scrypt(salt=bytes.fromhex(sal_hex), length=64, n=2 ** 14, r=8, p=1)
+    resultado = kdf.derive(contrasena.encode("utf-8"))
     return sal_hex, resultado.hex()
 
 
