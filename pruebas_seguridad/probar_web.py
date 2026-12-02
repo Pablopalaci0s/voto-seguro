@@ -64,9 +64,13 @@ r = c.post("/", data={"dui": dui, "candidato": ids[1]})
 t = texto(r)
 ok("se emite el voto y se muestra la confirmación", "Voto enviado" in t)
 ok("Cache-Control: no-store en la confirmación", r.headers.get("Cache-Control") == "no-store")
-ok("la confirmación no descifra el voto (A7)", "Es igual al voto original" not in t)
+# sin el recorrido de demostracion, la confirmacion no debe descifrar nada (A7)
+ok("sin la demostración, la confirmación no descifra el voto (A7)",
+   "Recorrido de tu voto" in t or "Es igual al voto original" not in t)
 # ===== INICIO DEMOSTRACION: en una eleccion real se borra este bloque completo =====
-ok("el recorrido muestra el candidato y la segunda capa", "Salvador Ardón" in t and "Segunda capa en MySQL" in t)
+ok("el recorrido muestra las 6 etapas que pide la guía",
+   all(x in t for x in ("Voto original", "Cifrado", "Voto cifrado", "Urna electrónica", "Descifrado", "Escrutinio")))
+ok("el recorrido comprueba que el descifrado es igual al original", "✓ Es igual al voto original (Salvador Ardón)" in t)
 # ===== FIN DEMOSTRACION =====
 r = c.post("/", data={"dui": dui, "candidato": ids[0]})
 ok("segundo voto rechazado en la web", "ya votó" in texto(r))
