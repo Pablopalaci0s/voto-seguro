@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" font-family="Noto Sans, Liberation Sans, sans-serif">
+<rect width="1800" height="1200" fill="white"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1A3A6E">Diagrama entidad-relación: sistema de votación</text>
+<text x="40" y="84" font-size="15" fill="#64748B">6 entidades y 4 relaciones (notación de Chen). El voto se relaciona con la elección, pero no con el votante: así se mantiene el secreto del voto.</text>
+<line x1="267.9" y1="300.0" x2="150" y2="190" stroke="#334155" stroke-width="1.2"/>
+<line x1="300.0" y1="300.0" x2="300" y2="170" stroke="#334155" stroke-width="1.2"/>
+<line x1="332.1" y1="300.0" x2="450" y2="190" stroke="#334155" stroke-width="1.2"/>
+<line x1="267.9" y1="360.0" x2="150" y2="470" stroke="#334155" stroke-width="1.2"/>
+<line x1="300.0" y1="360.0" x2="300" y2="490" stroke="#334155" stroke-width="1.2"/>
+<line x1="332.1" y1="360.0" x2="450" y2="470" stroke="#334155" stroke-width="1.2"/>
+<line x1="205.0" y1="330.0" x2="92" y2="330" stroke="#334155" stroke-width="1.2"/>
+<line x1="950.0" y1="300.0" x2="840" y2="190" stroke="#334155" stroke-width="1.2"/>
+<line x1="980.0" y1="300.0" x2="980" y2="170" stroke="#334155" stroke-width="1.2"/>
+<line x1="1010.0" y1="300.0" x2="1120" y2="190" stroke="#334155" stroke-width="1.2"/>
+<line x1="952.1" y1="360.0" x2="850" y2="470" stroke="#334155" stroke-width="1.2"/>
+<line x1="1007.9" y1="360.0" x2="1110" y2="470" stroke="#334155" stroke-width="1.2"/>
+<line x1="1550.0" y1="300.0" x2="1440" y2="190" stroke="#334155" stroke-width="1.2"/>
+<line x1="1581.8" y1="300.0" x2="1590" y2="165" stroke="#334155" stroke-width="1.2"/>
+<line x1="1613.5" y1="300.0" x2="1725" y2="200" stroke="#334155" stroke-width="1.2"/>
+<line x1="1552.1" y1="360.0" x2="1450" y2="470" stroke="#334155" stroke-width="1.2"/>
+<line x1="1608.9" y1="360.0" x2="1715" y2="470" stroke="#334155" stroke-width="1.2"/>
+<line x1="910.0" y1="760.0" x2="770" y2="700" stroke="#334155" stroke-width="1.2"/>
+<line x1="885.0" y1="790.0" x2="740" y2="790" stroke="#334155" stroke-width="1.2"/>
+<line x1="906.7" y1="820.0" x2="760" y2="880" stroke="#334155" stroke-width="1.2"/>
+<line x1="965.9" y1="820.0" x2="900" y2="960" stroke="#334155" stroke-width="1.2"/>
+<line x1="992.4" y1="820.0" x2="1050" y2="960" stroke="#334155" stroke-width="1.2"/>
+<line x1="1032.2" y1="820.0" x2="1180" y2="905" stroke="#334155" stroke-width="1.2"/>
+<line x1="205.0" y1="675.0" x2="110" y2="650" stroke="#334155" stroke-width="1.2"/>
+<line x1="205.0" y1="725.0" x2="110" y2="750" stroke="#334155" stroke-width="1.2"/>
+<line x1="395.0" y1="677.4" x2="510" y2="650" stroke="#334155" stroke-width="1.2"/>
+<line x1="395.0" y1="722.6" x2="510" y2="750" stroke="#334155" stroke-width="1.2"/>
+<line x1="300.0" y1="730.0" x2="300" y2="815" stroke="#334155" stroke-width="1.2"/>
+<line x1="205.0" y1="935.0" x2="110" y2="910" stroke="#334155" stroke-width="1.2"/>
+<line x1="205.0" y1="985.0" x2="110" y2="1010" stroke="#334155" stroke-width="1.2"/>
+<line x1="395.0" y1="937.4" x2="510" y2="910" stroke="#334155" stroke-width="1.2"/>
+<line x1="395.0" y1="982.6" x2="510" y2="1010" stroke="#334155" stroke-width="1.2"/>
+<line x1="279.6" y1="990.0" x2="215" y2="1085" stroke="#334155" stroke-width="1.2"/>
+<line x1="320.4" y1="990.0" x2="385" y2="1085" stroke="#334155" stroke-width="1.2"/>
+<line x1="395.0" y1="330.0" x2="565.0" y2="330.0" stroke="#334155" stroke-width="2" />
+<text x="432.4" y="324.0" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">N</text>
+<line x1="885.0" y1="330.0" x2="715.0" y2="330.0" stroke="#334155" stroke-width="2" />
+<text x="847.6" y="324.0" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">M</text>
+<line x1="1075.0" y1="330.0" x2="1225.0" y2="330.0" stroke="#334155" stroke-width="2" />
+<text x="1108.0" y="324.0" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">1</text>
+<line x1="1485.0" y1="330.0" x2="1375.0" y2="330.0" stroke="#334155" stroke-width="2" />
+<text x="1460.8" y="324.0" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">N</text>
+<line x1="980.0" y1="360.0" x2="980.0" y2="530.0" stroke="#334155" stroke-width="2" />
+<text x="996.0" y="403.4" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">1</text>
+<line x1="980.0" y1="760.0" x2="980.0" y2="610.0" stroke="#334155" stroke-width="2" />
+<text x="996.0" y="733.0" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">N</text>
+<line x1="1075.0" y1="790.0" x2="1505.0" y2="790.0" stroke="#B91C1C" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1169.6" y="784.0" font-size="19" font-weight="700" fill="#B91C1C" text-anchor="middle">N</text>
+<line x1="1580.0" y1="360.0" x2="1580.0" y2="750.0" stroke="#B91C1C" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1596.0" y="451.8" font-size="19" font-weight="700" fill="#B91C1C" text-anchor="middle">1</text>
+<ellipse cx="150" cy="190" rx="55.1" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="150" y="195" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">id_votante</text>
+<line x1="111.0" y1="199" x2="189.0" y2="199" stroke="#0F172A" stroke-width="1.3"/>
+<ellipse cx="300" cy="170" rx="29.1" ry="21" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+<text x="300" y="175" font-size="14" fill="#B91C1C" text-anchor="middle" font-weight="400">dui</text>
+<ellipse cx="450" cy="190" rx="40.3" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="450" y="195" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">nombre</text>
+<ellipse cx="150" cy="470" rx="47.7" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="150" y="475" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">apellido</text>
+<ellipse cx="300" cy="490" rx="44.0" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="300" y="495" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">carrera</text>
+<ellipse cx="450" cy="470" rx="40.3" ry="21" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+<text x="450" y="475" font-size="14" fill="#B91C1C" text-anchor="middle" font-weight="400">correo</text>
+<ellipse cx="92" cy="330" rx="69.9" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="92" y="335" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">fecha_registro</text>
+<ellipse cx="840" cy="190" rx="58.8" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="840" y="195" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">id_eleccion</text>
+<line x1="797.1" y1="199" x2="882.9" y2="199" stroke="#0F172A" stroke-width="1.3"/>
+<ellipse cx="980" cy="170" rx="40.3" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="980" y="175" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">nombre</text>
+<ellipse cx="1120" cy="190" rx="40.3" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1120" y="195" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">estado</text>
+<ellipse cx="850" cy="470" rx="62.5" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="850" y="475" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">fecha_inicio</text>
+<ellipse cx="1110" cy="470" rx="62.5" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1110" y="475" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">fecha_cierre</text>
+<ellipse cx="1440" cy="190" rx="62.5" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1440" y="195" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">id_candidato</text>
+<line x1="1393.3" y1="199" x2="1486.7" y2="199" stroke="#0F172A" stroke-width="1.3"/>
+<ellipse cx="1590" cy="165" rx="40.3" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1590" y="170" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">nombre</text>
+<ellipse cx="1725" cy="200" rx="36.5" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1725" y="205" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">cargo</text>
+<ellipse cx="1450" cy="470" rx="44.0" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1450" y="475" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">partido</text>
+<ellipse cx="1715" cy="470" rx="55.1" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1715" y="475" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">fotografia</text>
+<ellipse cx="770" cy="700" rx="44.0" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="770" y="705" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">id_voto</text>
+<line x1="742.7" y1="709" x2="797.3" y2="709" stroke="#0F172A" stroke-width="1.3"/>
+<ellipse cx="740" cy="790" rx="62.5" ry="21" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+<text x="740" y="795" font-size="14" fill="#B91C1C" text-anchor="middle" font-weight="400">voto_cifrado</text>
+<ellipse cx="760" cy="880" rx="69.9" ry="21" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+<text x="760" y="885" font-size="14" fill="#B91C1C" text-anchor="middle" font-weight="400">clave_envuelta</text>
+<ellipse cx="900" cy="960" rx="44.0" ry="21" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+<text x="900" y="965" font-size="14" fill="#B91C1C" text-anchor="middle" font-weight="400">voto_bd</text>
+<ellipse cx="1050" cy="960" rx="32.8" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1050" y="965" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">hash</text>
+<ellipse cx="1180" cy="905" rx="36.5" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1180" y="910" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">firma</text>
+<ellipse cx="110" cy="650" rx="55.1" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="110" y="655" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">id_usuario</text>
+<line x1="71.0" y1="659" x2="149.0" y2="659" stroke="#0F172A" stroke-width="1.3"/>
+<ellipse cx="110" cy="750" rx="44.0" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="110" y="755" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">usuario</text>
+<ellipse cx="510" cy="650" rx="73.7" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="510" y="655" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">nombre_completo</text>
+<ellipse cx="510" cy="750" rx="29.1" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="510" y="755" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">rol</text>
+<ellipse cx="300" cy="815" rx="95.9" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="300" y="820" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">sal + hash_contrasena</text>
+<ellipse cx="110" cy="910" rx="62.5" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="110" y="915" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">id_auditoria</text>
+<line x1="63.3" y1="919" x2="156.7" y2="919" stroke="#0F172A" stroke-width="1.3"/>
+<ellipse cx="110" cy="1010" rx="44.0" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="110" y="1015" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">usuario</text>
+<ellipse cx="510" cy="910" rx="40.3" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="510" y="915" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">accion</text>
+<ellipse cx="510" cy="1010" rx="36.5" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="510" y="1015" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">tabla</text>
+<ellipse cx="215" cy="1085" rx="44.0" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="215" y="1090" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">detalle</text>
+<ellipse cx="385" cy="1085" rx="36.5" ry="21" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="385" y="1090" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="400">fecha</text>
+<polygon points="640,290.0 715.0,330 640,370.0 565.0,330" fill="#E6ECF5" stroke="#1A3A6E" stroke-width="2" />
+<text x="640" y="335" font-size="14" font-weight="700" fill="#1A3A6E" text-anchor="middle">PARTICIPA</text>
+<text x="640" y="390.0" font-size="13" font-style="italic" fill="#64748B" text-anchor="middle">(tabla participaciones)</text>
+<polygon points="1300,290.0 1375.0,330 1300,370.0 1225.0,330" fill="#E6ECF5" stroke="#1A3A6E" stroke-width="2" />
+<text x="1300" y="335" font-size="14" font-weight="700" fill="#1A3A6E" text-anchor="middle">POSTULA</text>
+<polygon points="980,530.0 1055.0,570 980,610.0 905.0,570" fill="#E6ECF5" stroke="#1A3A6E" stroke-width="2" />
+<text x="980" y="575" font-size="14" font-weight="700" fill="#1A3A6E" text-anchor="middle">RECIBE</text>
+<polygon points="1580,750.0 1655.0,790 1580,830.0 1505.0,790" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1580" y="795" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="middle">ELIGE</text>
+<text x="1580" y="852.0" font-size="13" font-style="italic" fill="#B91C1C" text-anchor="middle">cifrado: sin llave foránea</text>
+<rect x="205.0" y="300.0" width="190" height="60" rx="4" fill="#1A3A6E" stroke="#1A3A6E" stroke-width="2"/>
+<text x="300" y="336" font-size="17" font-weight="700" fill="white" text-anchor="middle">VOTANTE</text>
+<rect x="885.0" y="300.0" width="190" height="60" rx="4" fill="#1A3A6E" stroke="#1A3A6E" stroke-width="2"/>
+<text x="980" y="336" font-size="17" font-weight="700" fill="white" text-anchor="middle">ELECCIÓN</text>
+<rect x="1485.0" y="300.0" width="190" height="60" rx="4" fill="#1A3A6E" stroke="#1A3A6E" stroke-width="2"/>
+<text x="1580" y="336" font-size="17" font-weight="700" fill="white" text-anchor="middle">CANDIDATO</text>
+<rect x="885.0" y="760.0" width="190" height="60" rx="4" fill="#1A3A6E" stroke="#1A3A6E" stroke-width="2"/>
+<text x="980" y="796" font-size="17" font-weight="700" fill="white" text-anchor="middle">VOTO</text>
+<rect x="205.0" y="670.0" width="190" height="60" rx="4" fill="#1A3A6E" stroke="#1A3A6E" stroke-width="2"/>
+<text x="300" y="706" font-size="17" font-weight="700" fill="white" text-anchor="middle">USUARIO</text>
+<rect x="205.0" y="930.0" width="190" height="60" rx="4" fill="#1A3A6E" stroke="#1A3A6E" stroke-width="2"/>
+<text x="300" y="966" font-size="17" font-weight="700" fill="white" text-anchor="middle">AUDITORÍA</text>
+<text x="1130" y="590" font-size="13" font-style="italic" fill="#64748B">USUARIO y AUDITORÍA no se relacionan</text>
+<text x="1130" y="608" font-size="13" font-style="italic" fill="#64748B">con las demás entidades: el tribunal</text>
+<text x="1130" y="626" font-size="13" font-style="italic" fill="#64748B">usa la app, y la auditoría la llenan</text>
+<text x="1130" y="644" font-size="13" font-style="italic" fill="#64748B">los triggers.</text>
+<line x1="40" y1="1124" x2="1760" y2="1124" stroke="#E2E8F0"/>
+<rect x="40" y="1142" width="70" height="28" rx="3" fill="#1A3A6E"/>
+<text x="120" y="1161" font-size="14" fill="#0F172A">entidad</text>
+<polygon points="245,1140 280,1156 245,1172 210,1156" fill="#E6ECF5" stroke="#1A3A6E" stroke-width="2"/>
+<text x="290" y="1161" font-size="14" fill="#0F172A">relación</text>
+<ellipse cx="425" cy="1156" rx="35" ry="15" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="470" y="1161" font-size="14" fill="#0F172A">atributo</text>
+<text x="560" y="1161" font-size="14" font-weight="700" fill="#0F172A">id</text>
+<line x1="560" y1="1165" x2="574" y2="1165" stroke="#0F172A" stroke-width="1.3"/>
+<text x="584" y="1161" font-size="14" fill="#0F172A">llave primaria (subrayada)</text>
+<ellipse cx="845" cy="1156" rx="35" ry="15" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+<text x="890" y="1161" font-size="14" fill="#0F172A">atributo cifrado</text>
+<text x="1040" y="1161" font-size="14" fill="#0F172A"><tspan font-weight="700">1, N, M</tspan>: cardinalidad (uno, muchos)</text>
+<line x1="1370" y1="1156" x2="1430" y2="1156" stroke="#B91C1C" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1440" y="1161" font-size="14" fill="#0F172A">sin llave foránea</text>
+</svg>
