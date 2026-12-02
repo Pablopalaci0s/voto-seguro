@@ -161,7 +161,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
 -- sentencia, pero MySQL con GTID activado no deja escribir en MyISAM desde
 -- un trigger ni desde una transaccion, y entonces fallaba todo. Los votos
 -- y registros rechazados si quedan, porque los procedimientos los anotan
--- despues del ROLLBACK y la aplicacion trabaja con autocommit.
+-- despues del ROLLBACK y la aplicacion trabaja con autocommit. Los intentos
+-- de modificacion tambien quedan: ver la nota de la seccion 5 (triggers).
 -- "usuario" guarda USER(): la cuenta que se conecto, no la del trigger.
 CREATE TABLE IF NOT EXISTS auditoria (
     id_auditoria  INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -503,6 +504,15 @@ GROUP BY accion, tabla, usuario;
 -- =====================================================================
 -- Se usa USER() y no CURRENT_USER(): dentro de un trigger, CURRENT_USER()
 -- devuelve el dueño del trigger, no la cuenta que hizo el cambio.
+--
+-- Como la auditoria es InnoDB, si un trigger anota algo y despues da un
+-- error con SIGNAL, MySQL deshace la sentencia completa, y con ella lo que
+-- se anoto: el intento se pierde. Por eso los intentos de MODIFICACION
+-- (UPDATE) no dan error: el trigger anota el intento y vuelve a poner en
+-- NEW los mismos valores de OLD. El UPDATE termina bien pero no cambia
+-- nada (0 filas cambiadas), y el registro de la auditoria se queda.
+-- Esto no se puede hacer con un DELETE ni con un INSERT: esos se bloquean
+-- con SIGNAL, y con InnoDB no quedan en la auditoria.
 
 DELIMITER //
 
@@ -544,6 +554,7 @@ BEGIN
     VALUES (USER(), 'Emisión de voto', 'votos', CONCAT('id_eleccion ', NEW.id_eleccion));
 END //
 
+-- el intento queda anotado y el voto se queda como estaba (ver la nota de arriba)
 DROP TRIGGER IF EXISTS trg_votos_modificar //
 CREATE TRIGGER trg_votos_modificar
 BEFORE UPDATE ON votos
@@ -551,7 +562,14 @@ FOR EACH ROW
 BEGIN
     INSERT INTO auditoria (usuario, accion, tabla, detalle)
     VALUES (USER(), 'Intento de modificación de voto', 'votos', CONCAT('id_voto ', OLD.id_voto));
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Los votos no se pueden modificar.';
+    SET NEW.id_voto = OLD.id_voto,
+        NEW.id_eleccion = OLD.id_eleccion,
+        NEW.nonce = OLD.nonce,
+        NEW.voto_cifrado = OLD.voto_cifrado,
+        NEW.clave_envuelta = OLD.clave_envuelta,
+        NEW.voto_bd = OLD.voto_bd,
+        NEW.hash = OLD.hash,
+        NEW.firma = OLD.firma;
 END //
 
 DROP TRIGGER IF EXISTS trg_votos_eliminar //
@@ -576,7 +594,9 @@ BEGIN
     INSERT INTO auditoria (usuario, accion, tabla, detalle)
     VALUES (USER(), 'Intento de modificación de participación', 'participaciones',
             CONCAT('id_votante ', OLD.id_votante, ', id_eleccion ', OLD.id_eleccion));
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Las participaciones no se pueden modificar.';
+    -- la participacion se queda como estaba
+    SET NEW.id_votante = OLD.id_votante,
+        NEW.id_eleccion = OLD.id_eleccion;
 END //
 
 DROP TRIGGER IF EXISTS trg_participaciones_eliminar //
@@ -606,7 +626,8 @@ END //
 
 
 -- ---------- elecciones ----------
--- Una eleccion finalizada no se puede volver a abrir.
+-- Una eleccion finalizada no se puede volver a abrir ni cambiar: el intento
+-- queda anotado y la eleccion se queda como estaba.
 DROP TRIGGER IF EXISTS trg_elecciones_modificar //
 CREATE TRIGGER trg_elecciones_modificar
 BEFORE UPDATE ON elecciones
@@ -616,9 +637,13 @@ BEGIN
         INSERT INTO auditoria (usuario, accion, tabla, detalle)
         VALUES (USER(), 'Intento de modificar elección finalizada', 'elecciones',
                 CONCAT('id_eleccion ', OLD.id_eleccion));
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Una elección finalizada no se puede modificar.';
-    END IF;
-    IF NEW.estado = 'Finalizado' THEN
+        SET NEW.id_eleccion = OLD.id_eleccion,
+            NEW.nombre = OLD.nombre,
+            NEW.fecha_inicio = OLD.fecha_inicio,
+            NEW.fecha_cierre = OLD.fecha_cierre,
+            NEW.estado = OLD.estado,
+            NEW.huella_clave = OLD.huella_clave;
+    ELSEIF NEW.estado = 'Finalizado' THEN
         INSERT INTO auditoria (usuario, accion, tabla, detalle)
         VALUES (USER(), 'Cierre de elección', 'elecciones', CONCAT('id_eleccion ', OLD.id_eleccion));
     END IF;

@@ -115,11 +115,18 @@ print("Impedir modificación y eliminación")
 OP = ("operador", original()["contrasena"])
 def votos_de(ide):
     return bd.consultar("SELECT id_voto, firma FROM votos WHERE id_eleccion = %s ORDER BY id_voto", (ide,))
-# la auditoria es InnoDB: lo que anota el trigger se deshace junto con la
-# sentencia bloqueada, asi que se revisa que los votos no hayan cambiado
+# el trigger no da error en un UPDATE: anota el intento y deja el voto como estaba
 antes = votos_de(ide)
-ok("operador NO puede modificar un voto", falla(OP, "UPDATE votos SET firma = 'x' WHERE id_eleccion = %s", (ide,)) is not None)
-ok("los votos siguen iguales despues del intento", votos_de(ide) == antes)
+intentos = auditoria("Intento de modificación de voto")
+ok("el UPDATE del operador no da error", falla(OP, "UPDATE votos SET firma = 'x' WHERE id_eleccion = %s", (ide,)) is None)
+ok("pero los votos siguen iguales", votos_de(ide) == antes)
+ok("y el intento de modificación quedó auditado", auditoria("Intento de modificación de voto") == intentos + len(antes))
+p_antes = bd.consultar("SELECT * FROM participaciones WHERE id_eleccion = %s ORDER BY id_votante", (ide,))
+intentos = auditoria("Intento de modificación de participación")
+falla(ADMIN, "UPDATE participaciones SET id_eleccion = 1 WHERE id_eleccion = %s", (ide,))
+ok("una participación tampoco cambia y el intento queda auditado",
+   bd.consultar("SELECT * FROM participaciones WHERE id_eleccion = %s ORDER BY id_votante", (ide,)) == p_antes
+   and auditoria("Intento de modificación de participación") == intentos + len(p_antes))
 ok("operador NO puede eliminar (no tiene DELETE)", falla(OP, "DELETE FROM votos WHERE id_eleccion = %s", (ide,)) is not None)
 ok("admin tampoco puede eliminar un voto", falla(ADMIN, "DELETE FROM votos WHERE id_eleccion = %s", (ide,)) is not None)
 ok("no se borro ningun voto", votos_de(ide) == antes)
@@ -139,7 +146,10 @@ print("Cierre y resultados")
 ok("antes de cerrar, v_resultados no muestra nada", bd.resultados(ide) == [])
 ok("se cierra la elección", bd.cerrar_eleccion(ide)[0])
 ok("después de cerrar no se puede votar", bd.emitir_voto(duis[0], ide, cands[0], papeleta())[0] is False)
-ok("no se puede reabrir la elección", falla(ADMIN, "UPDATE elecciones SET estado = 'Activo' WHERE id_eleccion = %s", (ide,)) is not None)
+intentos = auditoria("Intento de modificar elección finalizada")
+falla(ADMIN, "UPDATE elecciones SET estado = 'Activo' WHERE id_eleccion = %s", (ide,))
+ok("no se puede reabrir la elección", bd.leer_eleccion(ide)["estado"] == "Finalizado")
+ok("y el intento de reabrirla quedó auditado", auditoria("Intento de modificar elección finalizada") == intentos + 1)
 r = {x["candidato"]: x["votos"] for x in bd.resultados(ide)}
 print("       ", r)
 ok("conteo correcto (Pablo 4, Salvador 2, Walter 2, Derian 2)", r == {"Pablo Palacios": 4, "Salvador Ardón": 2, "Walter Flores": 2, "Derian Reyes": 2})
