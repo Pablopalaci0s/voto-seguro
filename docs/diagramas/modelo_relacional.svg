@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="900" viewBox="0 0 1760 900" font-family="Noto Sans, Liberation Sans, sans-serif">
+<defs>
+  <marker id="muchos" viewBox="0 0 22 22" refX="22" refY="11" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M22 1 L6 11 L22 21 M6 11 L22 11 M3 3 L3 19" stroke="#1A3A6E" stroke-width="1.8" fill="none"/>
+  </marker>
+  <marker id="uno" viewBox="0 0 22 22" refX="22" refY="11" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+    <path d="M10 3 L10 19 M15 3 L15 19" stroke="#1A3A6E" stroke-width="1.8" fill="none"/>
+  </marker>
+</defs>
+<rect width="1760" height="900" fill="white"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1A3A6E">Modelo relacional: base de datos sistema_votacion</text>
+<text x="40" y="84" font-size="15" fill="#64748B">7 tablas y 4 llaves foráneas. Ninguna relación une al votante con su voto: participaciones dice quién votó y votos guarda el voto cifrado.</text>
+<path d="M380 185.5 H420 V245.5 H450" stroke="#1A3A6E" stroke-width="1.8" fill="none" marker-start="url(#uno)" marker-end="url(#muchos)"/>
+<path d="M860 185.5 H820 V272.5 H790" stroke="#1A3A6E" stroke-width="1.8" fill="none" marker-start="url(#uno)" marker-end="url(#muchos)"/>
+<path d="M1200 185.5 H1250 V212.5 H1290" stroke="#1A3A6E" stroke-width="1.8" fill="none" marker-start="url(#uno)" marker-end="url(#muchos)"/>
+<path d="M1030 334 V470" stroke="#1A3A6E" stroke-width="1.8" fill="none" marker-start="url(#uno)" marker-end="url(#muchos)"/>
+<path d="M1200 660.5 H1245 V374 H1350 V334" stroke="#B91C1C" stroke-width="1.8" fill="none" stroke-dasharray="7 5"/>
+<text x="1259" y="414" font-size="12.5" fill="#B91C1C" font-style="italic">sin llave foránea: el candidato</text>
+<text x="1259" y="431" font-size="12.5" fill="#B91C1C" font-style="italic">va cifrado dentro del voto</text>
+<rect x="40" y="130" width="340" height="258" rx="8" fill="white" stroke="#1A3A6E" stroke-width="1.5" />
+<path d="M40 138 a8 8 0 0 1 8 -8 h324 a8 8 0 0 1 8 8 v34 h-340 z" fill="#1A3A6E"/>
+<text x="56" y="157" font-size="17" font-weight="700" fill="white">votantes</text>
+<rect x="52" y="178" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="65" y="189.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<text x="116" y="190.5" font-size="13.5" font-weight="700" fill="#0F172A">id_votante</text>
+<text x="368" y="190.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<rect x="41" y="199" width="338" height="27" fill="#F8FAFC"/>
+<rect x="52" y="205" width="26" height="15" rx="3" fill="#6D28D9"/>
+<text x="65" y="216.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">UQ</text>
+<text x="116" y="217.5" font-size="13.5" font-weight="400" fill="#0F172A">huella_dui</text>
+<text x="368" y="217.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">CHAR(64)</text>
+<text x="116" y="244.5" font-size="13.5" font-weight="400" fill="#B91C1C">dui_cifrado</text>
+<text x="368" y="244.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARBINARY(64)</text>
+<rect x="52" y="231" width="54" height="17" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1"/>
+<text x="79" y="243" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">cifrado</text>
+<rect x="41" y="253" width="338" height="27" fill="#F8FAFC"/>
+<text x="116" y="271.5" font-size="13.5" font-weight="400" fill="#0F172A">nombre</text>
+<text x="368" y="271.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(60)</text>
+<text x="116" y="298.5" font-size="13.5" font-weight="400" fill="#0F172A">apellido</text>
+<text x="368" y="298.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(60)</text>
+<rect x="41" y="307" width="338" height="27" fill="#F8FAFC"/>
+<text x="116" y="325.5" font-size="13.5" font-weight="400" fill="#0F172A">carrera</text>
+<text x="368" y="325.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(100)</text>
+<text x="116" y="352.5" font-size="13.5" font-weight="400" fill="#B91C1C">correo_cifrado</text>
+<text x="368" y="352.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARBINARY(320)</text>
+<rect x="52" y="339" width="54" height="17" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1"/>
+<text x="79" y="351" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">cifrado</text>
+<rect x="41" y="361" width="338" height="27" fill="#F8FAFC"/>
+<text x="116" y="379.5" font-size="13.5" font-weight="400" fill="#0F172A">fecha_registro</text>
+<text x="368" y="379.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">DATETIME</text>
+<rect x="450" y="190" width="340" height="96" rx="8" fill="white" stroke="#1A3A6E" stroke-width="1.5" />
+<path d="M450 198 a8 8 0 0 1 8 -8 h324 a8 8 0 0 1 8 8 v34 h-340 z" fill="#1A3A6E"/>
+<text x="466" y="217" font-size="17" font-weight="700" fill="white">participaciones</text>
+<rect x="462" y="238" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="475" y="249.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<rect x="492" y="238" width="26" height="15" rx="3" fill="#0F766E"/>
+<text x="505" y="249.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">FK</text>
+<text x="526" y="250.5" font-size="13.5" font-weight="700" fill="#0F172A">id_votante</text>
+<text x="778" y="250.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<rect x="451" y="259" width="338" height="27" fill="#F8FAFC"/>
+<rect x="462" y="265" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="475" y="276.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<rect x="492" y="265" width="26" height="15" rx="3" fill="#0F766E"/>
+<text x="505" y="276.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">FK</text>
+<text x="526" y="277.5" font-size="13.5" font-weight="700" fill="#0F172A">id_eleccion</text>
+<text x="778" y="277.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<rect x="860" y="130" width="340" height="204" rx="8" fill="white" stroke="#1A3A6E" stroke-width="1.5" />
+<path d="M860 138 a8 8 0 0 1 8 -8 h324 a8 8 0 0 1 8 8 v34 h-340 z" fill="#1A3A6E"/>
+<text x="876" y="157" font-size="17" font-weight="700" fill="white">elecciones</text>
+<rect x="872" y="178" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="885" y="189.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<text x="936" y="190.5" font-size="13.5" font-weight="700" fill="#0F172A">id_eleccion</text>
+<text x="1188" y="190.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<rect x="861" y="199" width="338" height="27" fill="#F8FAFC"/>
+<rect x="872" y="205" width="26" height="15" rx="3" fill="#6D28D9"/>
+<text x="885" y="216.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">UQ</text>
+<text x="936" y="217.5" font-size="13.5" font-weight="400" fill="#0F172A">nombre</text>
+<text x="1188" y="217.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(100)</text>
+<text x="936" y="244.5" font-size="13.5" font-weight="400" fill="#0F172A">fecha_inicio</text>
+<text x="1188" y="244.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">DATETIME</text>
+<rect x="861" y="253" width="338" height="27" fill="#F8FAFC"/>
+<text x="936" y="271.5" font-size="13.5" font-weight="400" fill="#0F172A">fecha_cierre</text>
+<text x="1188" y="271.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">DATETIME</text>
+<text x="936" y="298.5" font-size="13.5" font-weight="400" fill="#0F172A">estado</text>
+<text x="1188" y="298.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">ENUM(&apos;Activo&apos;,&apos;Finalizado&apos;)</text>
+<rect x="861" y="307" width="338" height="27" fill="#F8FAFC"/>
+<text x="936" y="325.5" font-size="13.5" font-weight="400" fill="#0F172A">huella_clave</text>
+<text x="1188" y="325.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">CHAR(16)</text>
+<rect x="1290" y="130" width="340" height="204" rx="8" fill="white" stroke="#1A3A6E" stroke-width="1.5" />
+<path d="M1290 138 a8 8 0 0 1 8 -8 h324 a8 8 0 0 1 8 8 v34 h-340 z" fill="#1A3A6E"/>
+<text x="1306" y="157" font-size="17" font-weight="700" fill="white">candidatos</text>
+<rect x="1302" y="178" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="1315" y="189.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<text x="1366" y="190.5" font-size="13.5" font-weight="700" fill="#0F172A">id_candidato</text>
+<text x="1618" y="190.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<rect x="1291" y="199" width="338" height="27" fill="#F8FAFC"/>
+<rect x="1302" y="205" width="26" height="15" rx="3" fill="#0F766E"/>
+<text x="1315" y="216.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">FK</text>
+<text x="1366" y="217.5" font-size="13.5" font-weight="400" fill="#0F172A">id_eleccion</text>
+<text x="1618" y="217.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<text x="1366" y="244.5" font-size="13.5" font-weight="400" fill="#0F172A">nombre</text>
+<text x="1618" y="244.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(100)</text>
+<rect x="1291" y="253" width="338" height="27" fill="#F8FAFC"/>
+<text x="1366" y="271.5" font-size="13.5" font-weight="400" fill="#0F172A">cargo</text>
+<text x="1618" y="271.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(100)</text>
+<text x="1366" y="298.5" font-size="13.5" font-weight="400" fill="#0F172A">partido</text>
+<text x="1618" y="298.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(100)</text>
+<rect x="1291" y="307" width="338" height="27" fill="#F8FAFC"/>
+<text x="1366" y="325.5" font-size="13.5" font-weight="400" fill="#0F172A">fotografia</text>
+<text x="1618" y="325.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(255)</text>
+<rect x="860" y="470" width="340" height="258" rx="8" fill="white" stroke="#1A3A6E" stroke-width="1.5" />
+<path d="M860 478 a8 8 0 0 1 8 -8 h324 a8 8 0 0 1 8 8 v34 h-340 z" fill="#1A3A6E"/>
+<text x="876" y="497" font-size="17" font-weight="700" fill="white">votos</text>
+<rect x="872" y="518" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="885" y="529.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<text x="936" y="530.5" font-size="13.5" font-weight="700" fill="#0F172A">id_voto</text>
+<text x="1188" y="530.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">CHAR(32)</text>
+<rect x="861" y="539" width="338" height="27" fill="#F8FAFC"/>
+<rect x="872" y="545" width="26" height="15" rx="3" fill="#0F766E"/>
+<text x="885" y="556.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">FK</text>
+<text x="936" y="557.5" font-size="13.5" font-weight="400" fill="#0F172A">id_eleccion</text>
+<text x="1188" y="557.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<text x="936" y="584.5" font-size="13.5" font-weight="400" fill="#0F172A">nonce</text>
+<text x="1188" y="584.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(32)</text>
+<rect x="861" y="593" width="338" height="27" fill="#F8FAFC"/>
+<text x="936" y="611.5" font-size="13.5" font-weight="400" fill="#B91C1C">voto_cifrado</text>
+<text x="1188" y="611.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(1024)</text>
+<rect x="872" y="598" width="54" height="17" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1"/>
+<text x="899" y="610" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">cifrado</text>
+<text x="936" y="638.5" font-size="13.5" font-weight="400" fill="#B91C1C">clave_envuelta</text>
+<text x="1188" y="638.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(1024)</text>
+<rect x="872" y="625" width="54" height="17" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1"/>
+<text x="899" y="637" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">cifrado</text>
+<rect x="861" y="647" width="338" height="27" fill="#F8FAFC"/>
+<text x="936" y="665.5" font-size="13.5" font-weight="400" fill="#B91C1C">voto_bd</text>
+<text x="1188" y="665.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARBINARY(64)</text>
+<rect x="872" y="652" width="54" height="17" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1"/>
+<text x="899" y="664" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">cifrado</text>
+<text x="936" y="692.5" font-size="13.5" font-weight="400" fill="#0F172A">hash</text>
+<text x="1188" y="692.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">CHAR(64)</text>
+<rect x="861" y="701" width="338" height="27" fill="#F8FAFC"/>
+<text x="936" y="719.5" font-size="13.5" font-weight="400" fill="#0F172A">firma</text>
+<text x="1188" y="719.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(256)</text>
+<rect x="40" y="470" width="340" height="258" rx="8" fill="white" stroke="#1A3A6E" stroke-width="1.5" />
+<path d="M40 478 a8 8 0 0 1 8 -8 h324 a8 8 0 0 1 8 8 v34 h-340 z" fill="#1A3A6E"/>
+<text x="56" y="497" font-size="17" font-weight="700" fill="white">usuarios</text>
+<rect x="52" y="518" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="65" y="529.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<text x="116" y="530.5" font-size="13.5" font-weight="700" fill="#0F172A">id_usuario</text>
+<text x="368" y="530.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<rect x="41" y="539" width="338" height="27" fill="#F8FAFC"/>
+<rect x="52" y="545" width="26" height="15" rx="3" fill="#6D28D9"/>
+<text x="65" y="556.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">UQ</text>
+<text x="116" y="557.5" font-size="13.5" font-weight="400" fill="#0F172A">usuario</text>
+<text x="368" y="557.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(50)</text>
+<text x="116" y="584.5" font-size="13.5" font-weight="400" fill="#0F172A">nombre_completo</text>
+<text x="368" y="584.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(120)</text>
+<rect x="41" y="593" width="338" height="27" fill="#F8FAFC"/>
+<text x="116" y="611.5" font-size="13.5" font-weight="400" fill="#0F172A">rol</text>
+<text x="368" y="611.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">ENUM(3 roles)</text>
+<text x="116" y="638.5" font-size="13.5" font-weight="400" fill="#0F172A">sal</text>
+<text x="368" y="638.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">CHAR(32)</text>
+<rect x="41" y="647" width="338" height="27" fill="#F8FAFC"/>
+<text x="116" y="665.5" font-size="13.5" font-weight="400" fill="#0F172A">hash_contrasena</text>
+<text x="368" y="665.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">CHAR(128)</text>
+<text x="116" y="692.5" font-size="13.5" font-weight="400" fill="#0F172A">activo</text>
+<text x="368" y="692.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">BOOLEAN</text>
+<rect x="41" y="701" width="338" height="27" fill="#F8FAFC"/>
+<text x="116" y="719.5" font-size="13.5" font-weight="400" fill="#0F172A">fecha_creacion</text>
+<text x="368" y="719.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">DATETIME</text>
+<rect x="450" y="470" width="340" height="204" rx="8" fill="white" stroke="#1A3A6E" stroke-width="1.5" />
+<path d="M450 478 a8 8 0 0 1 8 -8 h324 a8 8 0 0 1 8 8 v34 h-340 z" fill="#1A3A6E"/>
+<text x="466" y="497" font-size="17" font-weight="700" fill="white">auditoria</text>
+<rect x="462" y="518" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="475" y="529.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<text x="526" y="530.5" font-size="13.5" font-weight="700" fill="#0F172A">id_auditoria</text>
+<text x="778" y="530.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">INT UNSIGNED</text>
+<rect x="451" y="539" width="338" height="27" fill="#F8FAFC"/>
+<text x="526" y="557.5" font-size="13.5" font-weight="400" fill="#0F172A">usuario</text>
+<text x="778" y="557.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(100)</text>
+<text x="526" y="584.5" font-size="13.5" font-weight="400" fill="#0F172A">accion</text>
+<text x="778" y="584.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(100)</text>
+<rect x="451" y="593" width="338" height="27" fill="#F8FAFC"/>
+<text x="526" y="611.5" font-size="13.5" font-weight="400" fill="#0F172A">tabla</text>
+<text x="778" y="611.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(50)</text>
+<text x="526" y="638.5" font-size="13.5" font-weight="400" fill="#0F172A">detalle</text>
+<text x="778" y="638.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(255)</text>
+<rect x="451" y="647" width="338" height="27" fill="#F8FAFC"/>
+<text x="526" y="665.5" font-size="13.5" font-weight="400" fill="#0F172A">fecha</text>
+<text x="778" y="665.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">DATETIME</text>
+<rect x="1290" y="650" width="340" height="96" rx="8" fill="white" stroke="#1A3A6E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M1290 658 a8 8 0 0 1 8 -8 h324 a8 8 0 0 1 8 8 v34 h-340 z" fill="#1A3A6E"/>
+<text x="1306" y="677" font-size="17" font-weight="700" fill="white">votacion_claves.claves</text>
+<rect x="1302" y="698" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="1315" y="709.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<text x="1366" y="710.5" font-size="13.5" font-weight="700" fill="#0F172A">nombre</text>
+<text x="1618" y="710.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARCHAR(20)</text>
+<rect x="1291" y="719" width="338" height="27" fill="#F8FAFC"/>
+<text x="1366" y="737.5" font-size="13.5" font-weight="400" fill="#B91C1C">valor</text>
+<text x="1618" y="737.5" font-size="11.5" fill="#64748B" text-anchor="end" font-family="Noto Sans Mono, Liberation Mono, monospace">VARBINARY(32)</text>
+<rect x="1302" y="724" width="54" height="17" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1"/>
+<text x="1329" y="736" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">cifrado</text>
+<text x="1290" y="772" font-size="12.5" fill="#64748B">Otra base de datos. Ningún usuario de la app</text>
+<text x="1290" y="789" font-size="12.5" fill="#64748B">la puede leer; solo los procedimientos y vistas.</text>
+<text x="450" y="700" font-size="12.5" fill="#64748B">Sin llaves foráneas: la llenan los triggers.</text>
+<text x="450" y="717" font-size="12.5" fill="#64748B">usuario = la cuenta de MySQL, con USER().</text>
+<text x="40" y="754" font-size="12.5" fill="#64748B">Personal del tribunal. La contraseña no se guarda:</text>
+<text x="40" y="771" font-size="12.5" fill="#64748B">solo sal + hash con scrypt.</text>
+<line x1="40" y1="832" x2="1720" y2="832" stroke="#E2E8F0"/>
+<rect x="40" y="848" width="26" height="15" rx="3" fill="#B7791F"/>
+<text x="53" y="859.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">PK</text>
+<text x="74" y="860" font-size="13.5" fill="#0F172A">llave primaria</text>
+<rect x="210" y="848" width="26" height="15" rx="3" fill="#0F766E"/>
+<text x="223" y="859.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">FK</text>
+<text x="244" y="860" font-size="13.5" fill="#0F172A">llave foránea</text>
+<rect x="380" y="848" width="26" height="15" rx="3" fill="#6D28D9"/>
+<text x="393" y="859.5" font-size="10" font-weight="700" fill="white" text-anchor="middle">UQ</text>
+<text x="414" y="860" font-size="13.5" fill="#0F172A">valor único</text>
+<rect x="550" y="847" width="50" height="17" rx="8" fill="#FEE2E2" stroke="#B91C1C"/>
+<text x="575" y="859.5" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">cifrado</text>
+<text x="608" y="860" font-size="13.5" fill="#0F172A">columna cifrada</text>
+<path d="M780 855 H850" stroke="#1A3A6E" stroke-width="1.8" marker-start="url(#uno)" marker-end="url(#muchos)"/>
+<text x="862" y="860" font-size="13.5" fill="#0F172A">relación uno a muchos (1 : N)</text>
+<path d="M1110 855 H1180" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1192" y="860" font-size="13.5" fill="#0F172A">sin llave foránea</text>
+</svg>
