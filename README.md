@@ -14,6 +14,10 @@ Autores: Pablo Palacios, Salvador Ardón
 
 ## Cómo correrlo
 
+> El proceso completo, paso a paso (instalar, arrancar cada día, preparar la elección de
+> la presentación, ver la base de datos y resolver problemas), está en
+> [INSTRUCCIONES.md](INSTRUCCIONES.md).
+
 Necesitas Python 3.9 o más nuevo y MySQL 8 o MariaDB 10.10 o más nuevo.
 
 ### 1. Instalar la base de datos (una sola vez)
@@ -69,10 +73,12 @@ usuario y la contraseña del tribunal (tabla `usuarios`, contraseñas con scrypt
 
 ## Antes de usarlo en una elección real
 
-Después de votar, la aplicación muestra el **recorrido del voto**: el candidato, la
-clave AES, el voto cifrado y el sello HMAC. Sirve para explicar el cifrado en la
-presentación, pero en una elección real hay que quitarlo: con una foto de esa pantalla
-el votante podría demostrarle a otra persona por quién votó.
+Después de votar, la aplicación muestra el **recorrido del voto** que pide la guía de
+Criptografía: el candidato, la clave AES, el voto cifrado, la urna y el voto descifrado
+con la clave privada del tribunal. Sirve para explicar el cifrado en la presentación,
+pero en una elección real hay que quitarlo: con una foto de esa pantalla el votante
+podría demostrarle a otra persona por quién votó, y la clave privada solo se debería
+usar en el escrutinio.
 
 Todo lo que hay que borrar está entre dos marcas:
 

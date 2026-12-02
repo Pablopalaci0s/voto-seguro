@@ -86,6 +86,8 @@
             <h3>Urna electrónica (MySQL)</h3>
             <p>Se guardó la papeleta <strong class="mono">{{ entrada.papeleta }}</strong> en la tabla votos.
                No lleva tu DUI ni el nombre del candidato.</p>
+            <p class="suave">La base de datos le agregó una segunda capa de cifrado (AES_ENCRYPT),
+               con una clave guardada en una base aparte a la que la aplicación no tiene acceso.</p>
             <div class="dato">🧾 sello {{ entrada.sello[:24] }}…</div>
             <details>
                 <summary>Ver lo que envió la aplicación a la base de datos</summary>
@@ -97,11 +99,15 @@
     <li class="paso">
         <div class="paso-circulo">5</div>
         <div class="paso-caja">
-            <h3>Segunda capa en MySQL</h3>
-            <p>La base de datos cifró tu voto otra vez con AES_ENCRYPT. Su clave está guardada
-               en una base aparte a la que la aplicación no tiene acceso.</p>
-            <p class="suave">Tu voto no se descifra ahora: la llave privada del tribunal
-               solo se usa en el escrutinio, cuando ya se cerró la votación.</p>
+            <h3>Descifrado</h3>
+            <p>Con la llave privada del tribunal se recupera la clave AES (RSA-OAEP)
+               y con ella se abre el voto (AES-GCM).</p>
+            <div class="dato">Candidato número {{ descifrado }}</div>
+            {% if descifrado == pasos.voto_original %}
+                <p class="correcto">✓ Es igual al voto original ({{ pasos.candidato }})</p>
+            {% else %}
+                <p class="incorrecto">✗ No coincide con el voto original</p>
+            {% endif %}
         </div>
     </li>
 
