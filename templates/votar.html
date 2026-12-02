@@ -2,11 +2,21 @@
 {% block contenido %}
 
 <section class="portada">
-    <h1>Elección estudiantil 2026</h1>
+    <h1>{{ eleccion.nombre or 'Elección estudiantil' }}</h1>
     <p>Tu voto se cifra antes de guardarse en la urna. Solo el tribunal puede abrirlo, y hasta el escrutinio.</p>
 </section>
 
-{% if not eleccion.abierta %}
+{% if eleccion.id is none %}
+    <div class="tarjeta centrado">
+        <h2>Todavía no hay una elección</h2>
+        <p class="suave">El tribunal la crea desde Administración.</p>
+    </div>
+{% elif eleccion.estado == 'Activo' and not eleccion.abierta %}
+    <div class="tarjeta centrado">
+        <h2>La votación no está abierta</h2>
+        <p class="suave">Se puede votar del {{ eleccion.inicio }} al {{ eleccion.cierre }}.</p>
+    </div>
+{% elif not eleccion.abierta %}
     <div class="tarjeta centrado">
         <h2>La votación ya terminó</h2>
         <p class="suave">Ya no se aceptan más votos.</p>
@@ -23,7 +33,7 @@
             <input type="text" id="dui" name="dui" placeholder="00000000-0" maxlength="10"
                    inputmode="numeric" pattern="[0-9]{8}-?[0-9]" autocomplete="off" required
                    title="El DUI tiene 8 números, un guion y el dígito verificador">
-            <p class="nota">Escribe los 9 números de tu Documento Único de Identidad.</p>
+            <p class="nota">Escribe los 9 números de tu Documento Único de Identidad. Tienes que estar registrado como votante.</p>
         </div>
     </div>
 
@@ -35,12 +45,12 @@
             <div class="candidatos">
                 {% for c in candidatos %}
                 <label class="candidato color{{ loop.index0 }}">
-                    <input type="radio" name="candidato" value="{{ c }}">
+                    <input type="radio" name="candidato" value="{{ c.id_candidato }}">
                     <span class="candidato-caja">
                         <span class="check">✓</span>
-                        <span class="avatar">{{ c.split()[0][0] }}{{ c.split()[-1][0] }}</span>
-                        <span class="candidato-nombre">{{ c }}</span>
-                        <span class="candidato-lista">Lista {{ loop.index }}</span>
+                        <span class="avatar">{{ c.nombre.split()[0][0] }}{{ c.nombre.split()[-1][0] }}</span>
+                        <span class="candidato-nombre">{{ c.nombre }}</span>
+                        <span class="candidato-lista">{{ c.partido }} · {{ c.cargo }}</span>
                     </span>
                 </label>
                 {% endfor %}

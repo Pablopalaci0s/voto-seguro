@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 {% block contenido %}
 
+{# ---------------------------------------------------------------------
+   MODO DEMOSTRACION
+   Lo marcado con DEMOSTRACION sirve para explicar el cifrado en la
+   presentacion. En una eleccion real hay que borrarlo: muestra el
+   candidato, la clave AES y el voto cifrado, y con una foto de esta
+   pantalla el votante podria demostrarle a otro por quien voto.
+   Si se borra, la confirmacion sigue funcionando con la papeleta y la hora.
+   --------------------------------------------------------------------- #}
+
 <!-- confirmacion tipo comprobante, como cuando se hace un pago -->
 <section class="tarjeta confirmacion">
     <div class="cheque">✓</div>
@@ -10,13 +19,16 @@
     <div class="comprobante">
         <div class="fila"><span>Papeleta</span><strong class="mono">{{ entrada.papeleta }}</strong></div>
         <div class="fila"><span>Fecha y hora</span><strong>{{ hora }}</strong></div>
+        {# ===== INICIO DEMOSTRACION: en una eleccion real se borra este bloque completo ===== #}
         <div class="fila"><span>Cifrado</span><strong>RSA-OAEP + AES-GCM</strong></div>
         <div class="fila"><span>Sello HMAC</span><strong class="mono">{{ entrada.sello[:16] }}…</strong></div>
+        {# ===== FIN DEMOSTRACION ===== #}
     </div>
 
     <a class="boton" href="/">Siguiente votante</a>
 </section>
 
+{# ===== INICIO DEMOSTRACION: en una eleccion real se borra este bloque completo ===== #}
 <h2 class="titulo-seccion">Recorrido de tu voto</h2>
 
 <ol class="linea-tiempo">
@@ -26,10 +38,10 @@
         <div class="paso-caja">
             <h3>Voto original</h3>
             <p>Esto es lo que elegiste.</p>
-            <div class="dato grande-dato">{{ pasos.voto_original }}</div>
+            <div class="dato grande-dato">{{ pasos.candidato }}</div>
             <details>
                 <summary>Ver detalle técnico</summary>
-                <p class="suave">El mismo texto convertido a bytes:</p>
+                <p class="suave">Lo que se cifra es el número del candidato ({{ pasos.voto_original }}), convertido a bytes:</p>
                 <code class="bloque-codigo">{{ pasos.voto_en_bytes }}</code>
             </details>
         </div>
@@ -71,12 +83,12 @@
     <li class="paso">
         <div class="paso-circulo">4</div>
         <div class="paso-caja">
-            <h3>Urna electrónica</h3>
-            <p>Se guardó la papeleta <strong class="mono">{{ entrada.papeleta }}</strong>.
+            <h3>Urna electrónica (MySQL)</h3>
+            <p>Se guardó la papeleta <strong class="mono">{{ entrada.papeleta }}</strong> en la tabla votos.
                No lleva tu DUI ni el nombre del candidato.</p>
             <div class="dato">🧾 sello {{ entrada.sello[:24] }}…</div>
             <details>
-                <summary>Ver lo que se guardó en urna.json</summary>
+                <summary>Ver lo que envió la aplicación a la base de datos</summary>
                 <pre class="bloque-codigo">{{ entrada_json }}</pre>
             </details>
         </div>
@@ -85,14 +97,11 @@
     <li class="paso">
         <div class="paso-circulo">5</div>
         <div class="paso-caja">
-            <h3>Descifrado</h3>
-            <p>Con la llave privada del tribunal se recupera la clave secreta y se abre el voto.</p>
-            <div class="dato grande-dato">{{ descifrado }}</div>
-            {% if coincide %}
-                <p class="correcto">✓ Es igual al voto original</p>
-            {% else %}
-                <p class="incorrecto">✗ No coincide con el voto original</p>
-            {% endif %}
+            <h3>Segunda capa en MySQL</h3>
+            <p>La base de datos cifró tu voto otra vez con AES_ENCRYPT. Su clave está guardada
+               en una base aparte a la que la aplicación no tiene acceso.</p>
+            <p class="suave">Tu voto no se descifra ahora: la llave privada del tribunal
+               solo se usa en el escrutinio, cuando ya se cerró la votación.</p>
         </div>
     </li>
 
@@ -100,11 +109,13 @@
         <div class="paso-circulo">6</div>
         <div class="paso-caja">
             <h3>Escrutinio</h3>
-            <p>Al cerrar la votación se abren todas las papeletas de esta forma y se cuentan.</p>
+            <p>Al cerrar la votación, la aplicación abre la primera capa con la llave privada
+               y MySQL abre la segunda. Los dos conteos tienen que ser iguales.</p>
             <a class="enlace" href="/escrutinio">Ir al escrutinio →</a>
         </div>
     </li>
 
 </ol>
+{# ===== FIN DEMOSTRACION ===== #}
 
 {% endblock %}

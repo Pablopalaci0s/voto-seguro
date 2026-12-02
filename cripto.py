@@ -70,6 +70,27 @@ def calcular_sello(texto):
     return hmac.new(secreto, texto.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
+# ---------- contraseñas del personal del tribunal ----------
+
+# Las contraseñas no se guardan, solo su resultado con scrypt.
+# scrypt es lento a proposito y usa mucha memoria: probar millones de
+# contraseñas para adivinar una se vuelve muy caro. La sal es distinta
+# para cada usuario, asi dos contraseñas iguales no dan el mismo resultado.
+
+def proteger_contrasena(contrasena, sal_hex=None):
+    if sal_hex is None:
+        sal_hex = os.urandom(16).hex()
+    resultado = hashlib.scrypt(contrasena.encode("utf-8"), salt=bytes.fromhex(sal_hex),
+                               n=2 ** 14, r=8, p=1, dklen=64)
+    return sal_hex, resultado.hex()
+
+
+def contrasena_correcta(contrasena, sal_hex, hash_guardado):
+    _, calculado = proteger_contrasena(contrasena, sal_hex)
+    # compare_digest compara sin dar pistas por el tiempo que tarda
+    return hmac.compare_digest(calculado, hash_guardado)
+
+
 # ---------- claves RSA de la junta electoral ----------
 
 def generar_claves(tamano=2048):
