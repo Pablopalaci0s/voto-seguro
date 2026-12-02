@@ -156,9 +156,12 @@ CREATE TABLE IF NOT EXISTS usuarios (
 
 
 -- ---------- auditoria ----------
--- MyISAM a proposito: no participa en transacciones. Cuando un trigger
--- bloquea un intento de modificacion, MySQL deshace todo lo que hizo la
--- sentencia... menos lo escrito en MyISAM. Asi el intento queda registrado.
+-- InnoDB, igual que las demas. Antes era MyISAM para que un intento
+-- bloqueado por un trigger quedara registrado aunque MySQL deshiciera la
+-- sentencia, pero MySQL con GTID activado no deja escribir en MyISAM desde
+-- un trigger ni desde una transaccion, y entonces fallaba todo. Los votos
+-- y registros rechazados si quedan, porque los procedimientos los anotan
+-- despues del ROLLBACK y la aplicacion trabaja con autocommit.
 -- "usuario" guarda USER(): la cuenta que se conecto, no la del trigger.
 CREATE TABLE IF NOT EXISTS auditoria (
     id_auditoria  INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -167,7 +170,7 @@ CREATE TABLE IF NOT EXISTS auditoria (
     tabla         VARCHAR(50) NOT NULL,
     detalle       VARCHAR(255) NULL,
     fecha         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE = MyISAM DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 
 -- =====================================================================
@@ -286,7 +289,7 @@ BEGIN
 
     -- si algo falla, se deshace todo (no queda participacion sin voto).
     -- El intento rechazado queda en la auditoria con el motivo, pero sin
-    -- el DUI: auditoria es MyISAM, asi que el ROLLBACK no lo borra
+    -- el DUI. Se anota despues del ROLLBACK, asi el ROLLBACK no lo borra
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         GET DIAGNOSTICS CONDITION 1 v_mensaje = MESSAGE_TEXT;

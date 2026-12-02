@@ -239,12 +239,16 @@ revisar("los tres numeros coinciden",
 
 print("7. Integridad con sello HMAC")
 revisar("la urna esta intacta", urna.verificar_integridad(id_eleccion) == [])
-antes = veces_en_auditoria("Intento de modificación de voto")
+antes = base_datos.consultar("SELECT voto_cifrado FROM votos WHERE id_eleccion = %s ORDER BY id_voto",
+                             (id_eleccion,))
 revisar("MySQL no deja modificar una papeleta",
         rechazada("UPDATE votos SET voto_cifrado = CONCAT('X', voto_cifrado) WHERE id_eleccion = %s",
                   (id_eleccion,)))
-revisar("y el intento queda en la auditoria",
-        veces_en_auditoria("Intento de modificación de voto") > antes)
+# la auditoria es InnoDB, asi que el registro que hace el trigger se deshace
+# junto con el UPDATE. Lo que si se puede revisar es que el voto no cambio
+despues = base_datos.consultar("SELECT voto_cifrado FROM votos WHERE id_eleccion = %s ORDER BY id_voto",
+                               (id_eleccion,))
+revisar("y las papeletas siguen iguales", antes == despues)
 
 
 # ---------------------------------------------------------------------
