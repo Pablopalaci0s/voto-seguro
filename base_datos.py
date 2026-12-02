@@ -29,6 +29,11 @@ RUTA_CONFIG = os.path.join(CARPETA_DATOS, "bd.ini")
 # codigo de error de MySQL cuando un procedimiento o trigger hace SIGNAL
 ERROR_SIGNAL = 1644
 
+# si se le pone un nombre, se usa esa base en lugar de la de bd.ini.
+# Lo usan las pruebas para trabajar en sistema_votacion_prueba, y el
+# sitio de prueba se abre con:  VOTO_BASE=sistema_votacion_prueba python app.py
+NOMBRE_BASE = os.environ.get("VOTO_BASE") or None
+
 
 # ---------- conexion ----------
 
@@ -46,7 +51,7 @@ def conectar():
         port=config.getint("puerto", 3306),
         user=config.get("usuario", "operador"),
         password=config.get("contrasena", ""),
-        database=config.get("base", "sistema_votacion"),
+        database=NOMBRE_BASE or config.get("base", "sistema_votacion"),
         charset="utf8mb4",
         cursorclass=pymysql.cursors.DictCursor,
         autocommit=True,
@@ -96,11 +101,22 @@ def cerrar_eleccion(id_eleccion):
     return ok, mensaje
 
 
-def eleccion_actual():
-    # la mas reciente; puede estar activa o ya finalizada
+def leer_eleccion(id_eleccion):
     filas = consultar(
         "SELECT id_eleccion, nombre, fecha_inicio, fecha_cierre, estado, huella_clave "
-        "FROM elecciones ORDER BY id_eleccion DESC LIMIT 1"
+        "FROM elecciones WHERE id_eleccion = %s",
+        (id_eleccion,),
+    )
+    if not filas:
+        return None
+    return filas[0]
+
+
+def eleccion_actual():
+    # primero la activa; si no hay ninguna activa, la mas reciente
+    filas = consultar(
+        "SELECT id_eleccion, nombre, fecha_inicio, fecha_cierre, estado, huella_clave "
+        "FROM elecciones ORDER BY estado = 'Activo' DESC, id_eleccion DESC LIMIT 1"
     )
     if not filas:
         return None
@@ -183,7 +199,36 @@ def resultados(id_eleccion):
     )
 
 
+# ---------- auditoria ----------
+
+# Para lo que se rechaza en la aplicacion antes de llegar a MySQL,
+# por ejemplo una contraseña del tribunal equivocada
+def auditar(accion, tabla, detalle):
+    conexion = conectar()
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO auditoria (usuario, accion, tabla, detalle) VALUES (USER(), %s, %s, %s)",
+                (accion, tabla, detalle[:255]),
+            )
+    finally:
+        conexion.close()
+
+
 # ---------- usuarios del sistema ----------
+
+def registrar_usuario(usuario, nombre_completo, rol, sal, hash_contrasena):
+    conexion = conectar()
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO usuarios (usuario, nombre_completo, rol, sal, hash_contrasena) "
+                "VALUES (%s, %s, %s, %s, %s)",
+                (usuario, nombre_completo, rol, sal, hash_contrasena),
+            )
+    finally:
+        conexion.close()
+
 
 def leer_usuario(usuario):
     filas = consultar(

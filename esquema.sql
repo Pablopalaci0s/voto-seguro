@@ -220,6 +220,17 @@ BEGIN
     DECLARE v_dui CHAR(10);
     DECLARE v_clave VARBINARY(32);
     DECLARE v_indice VARBINARY(32);
+    DECLARE v_mensaje VARCHAR(255);
+
+    -- si el registro se rechaza, queda en la auditoria con el motivo
+    -- (sin el DUI ni el correo) y el error sigue hacia la aplicacion
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        GET DIAGNOSTICS CONDITION 1 v_mensaje = MESSAGE_TEXT;
+        INSERT INTO auditoria (usuario, accion, tabla, detalle)
+        VALUES (USER(), 'Registro de votante rechazado', 'votantes', LEFT(v_mensaje, 255));
+        RESIGNAL;
+    END;
 
     IF NOT fn_dui_valido(p_dui) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El DUI no es válido.';
@@ -271,11 +282,18 @@ BEGIN
     DECLARE v_inicio DATETIME;
     DECLARE v_cierre DATETIME;
     DECLARE v_id_votante INT UNSIGNED;
+    DECLARE v_mensaje VARCHAR(255);
 
-    -- si algo falla, se deshace todo (no queda participacion sin voto)
+    -- si algo falla, se deshace todo (no queda participacion sin voto).
+    -- El intento rechazado queda en la auditoria con el motivo, pero sin
+    -- el DUI: auditoria es MyISAM, asi que el ROLLBACK no lo borra
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
+        GET DIAGNOSTICS CONDITION 1 v_mensaje = MESSAGE_TEXT;
         ROLLBACK;
+        INSERT INTO auditoria (usuario, accion, tabla, detalle)
+        VALUES (USER(), 'Voto rechazado', 'votos',
+                LEFT(CONCAT('id_eleccion ', IFNULL(p_id_eleccion, '?'), ': ', v_mensaje), 255));
         RESIGNAL;
     END;
 

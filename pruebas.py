@@ -3,22 +3,31 @@
 # Primero se hacen 24 combinaciones de voto y clave (6 claves x 4 candidatos)
 # para ver que lo que se cifra se recupera igual. Despues se prueban las
 # situaciones que pide el proyecto: votar, votar dos veces, guardar cifrado,
-# descifrar, cerrar la eleccion y comparar los conteos.
+# descifrar, cerrar la eleccion y comparar los conteos. Al final se repiten
+# los ataques de la revision de seguridad.
+#
+# Las partes 2 y 3 usan la base de datos MySQL sistema_votacion_prueba,
+# no la real. Necesitan datos/bd.ini (ver el documento de comandos).
 
 import os
 import shutil
+import secrets
 import threading
+from datetime import datetime, timedelta
+
+import pymysql
 
 import cripto
 import urna
+import base_datos
 
 
-# para no tocar la eleccion real, las pruebas usan otra carpeta
+CANDIDATOS = ["Pablo Palacios", "Salvador Ardón", "Walter Flores", "Derian Reyes"]
+
+# para no tocar la eleccion real, las pruebas usan otra base de datos
+# y otra carpeta para las claves
+base_datos.NOMBRE_BASE = "sistema_votacion_prueba"
 CARPETA_PRUEBA = os.path.join(cripto.CARPETA_BASE, "datos_prueba")
-urna.CARPETA_DATOS = CARPETA_PRUEBA
-urna.RUTA_VOTANTES = os.path.join(CARPETA_PRUEBA, "votantes.json")
-urna.RUTA_URNA = os.path.join(CARPETA_PRUEBA, "urna.json")
-urna.RUTA_ELECCION = os.path.join(CARPETA_PRUEBA, "eleccion.json")
 cripto.CARPETA_CLAVES = CARPETA_PRUEBA
 cripto.RUTA_SECRETO = os.path.join(CARPETA_PRUEBA, "secreto.key")
 
@@ -34,6 +43,48 @@ def revisar(nombre, condicion):
         print("  FALLO  " + nombre)
 
 
+def dui_al_azar():
+    # un DUI valido que casi seguro no esta registrado
+    numeros = "%08d" % secrets.randbelow(10 ** 8)
+    suma = 0
+    peso = 9
+    for digito in numeros:
+        suma += int(digito) * peso
+        peso -= 1
+    return numeros + "-" + str((10 - suma % 10) % 10)
+
+
+# Crea una eleccion nueva con los 4 candidatos.
+# Devuelve el id de la eleccion y un diccionario nombre -> id del candidato.
+def eleccion_de_prueba(publica):
+    ahora = datetime.now()
+    _, _, id_eleccion = base_datos.crear_eleccion(
+        "Prueba " + secrets.token_hex(4), ahora - timedelta(minutes=1),
+        ahora + timedelta(hours=1), cripto.huella_clave_publica(publica))
+    ids = {}
+    for nombre in CANDIDATOS:
+        ids[nombre] = base_datos.registrar_candidato(id_eleccion, nombre, "Representante", "Lista")
+    return id_eleccion, ids
+
+
+# Intenta una sentencia SQL como el usuario de la aplicacion (operador).
+# Devuelve True si MySQL la rechazo.
+def rechazada(sql, parametros=()):
+    conexion = base_datos.conectar()
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(sql, parametros)
+        return False
+    except pymysql.err.MySQLError:
+        return True
+    finally:
+        conexion.close()
+
+
+def veces_en_auditoria(accion):
+    filas = base_datos.consultar("SELECT COUNT(*) AS n FROM auditoria WHERE accion = %s", (accion,))
+    return filas[0]["n"]
+
 # ---------------------------------------------------------------------
 # Parte 1: combinaciones de voto y clave
 # ---------------------------------------------------------------------
@@ -45,7 +96,7 @@ for juego in range(1, 7):
     # en cada vuelta se crea un par de claves nuevo
     privada, publica = cripto.generar_claves()
 
-    for candidato in urna.CANDIDATOS:
+    for candidato in CANDIDATOS:
         numero += 1
         paquete, pasos = cripto.cifrar_voto(candidato, publica)
         recuperado = cripto.descifrar_voto(paquete, privada)
@@ -81,6 +132,7 @@ except Exception:
     revisar("el cambio es detectado", True)
 
 
+
 # ---------------------------------------------------------------------
 # Parte 2: situaciones de la eleccion
 # ---------------------------------------------------------------------
@@ -89,43 +141,68 @@ print("Parte 2: situaciones de la eleccion")
 print()
 
 privada, publica = cripto.generar_claves()
-urna.iniciar_eleccion()
+id_eleccion, ids = eleccion_de_prueba(publica)
+
+# los 9 DUI de prueba se registran como votantes
+# (si ya estaban de una prueba anterior, MySQL dice que ya existen)
+DUI_DE_PRUEBA = ["52601815-7", "90830166-1", "13186091-3", "39099603-2", "08246281-4",
+                 "94821993-5", "51819093-7", "78657975-9", "78778932-3"]
+for dui in DUI_DE_PRUEBA:
+    base_datos.registrar_votante(dui, "Estudiante", "De Prueba", "Sistemas", "prueba@ejemplo.com")
 
 print("1. Emision de un voto valido")
-ok, mensaje, pasos, entrada = urna.emitir_voto("52601815-7", "Salvador Ardón", publica)
+ok, mensaje, pasos, entrada = urna.emitir_voto("52601815-7", ids["Salvador Ardón"], publica, id_eleccion)
 print("   " + mensaje)
 revisar("el voto fue aceptado", ok)
 
 print("2. Intento de votar dos veces con el mismo DUI")
-ok, mensaje, _, _ = urna.emitir_voto("52601815-7", "Pablo Palacios", publica)
+rechazos_antes = veces_en_auditoria("Voto rechazado")
+ok, mensaje, _, _ = urna.emitir_voto("52601815-7", ids["Pablo Palacios"], publica, id_eleccion)
 print("   " + mensaje)
 revisar("el segundo voto fue rechazado", not ok)
-ok, mensaje, _, _ = urna.emitir_voto(" 526018157 ", "Pablo Palacios", publica)
+revisar("y el intento quedo en la auditoria", veces_en_auditoria("Voto rechazado") == rechazos_antes + 1)
+ultimo = base_datos.consultar("SELECT detalle FROM auditoria WHERE accion = 'Voto rechazado' "
+                              "ORDER BY id_auditoria DESC LIMIT 1")[0]["detalle"]
+print("   auditoria: " + ultimo)
+revisar("la auditoria guarda el motivo pero no el DUI", "ya votó" in ultimo and "52601815" not in ultimo)
+ok, mensaje, _, _ = urna.emitir_voto(" 526018157 ", ids["Pablo Palacios"], publica, id_eleccion)
 revisar("tambien se rechaza escrito sin guion", not ok)
-revisar("en la urna sigue habiendo 1 voto", urna.total_votos() == 1)
+revisar("en la urna sigue habiendo 1 voto", urna.total_votos(id_eleccion) == 1)
 
 print("   DUI con errores")
-ok, mensaje, _, _ = urna.emitir_voto("52601815-3", "Pablo Palacios", publica)
+ok, mensaje, _, _ = urna.emitir_voto("52601815-3", ids["Pablo Palacios"], publica, id_eleccion)
 print("   " + mensaje)
 revisar("DUI con el digito verificador equivocado es rechazado", not ok)
-ok, mensaje, _, _ = urna.emitir_voto("1234", "Pablo Palacios", publica)
+ok, mensaje, _, _ = urna.emitir_voto("1234", ids["Pablo Palacios"], publica, id_eleccion)
 revisar("DUI incompleto es rechazado", not ok)
+ok, mensaje, _, _ = urna.emitir_voto(dui_al_azar(), ids["Pablo Palacios"], publica, id_eleccion)
+print("   " + mensaje)
+revisar("DUI que no esta registrado como votante es rechazado", not ok)
+revisar("los 5 intentos rechazados quedaron en la auditoria",
+        veces_en_auditoria("Voto rechazado") == rechazos_antes + 5)
+antes = veces_en_auditoria("Registro de votante rechazado")
+base_datos.registrar_votante("52601815-7", "Repetido", "Repetido", "Sistemas", "r@ejemplo.com")
+revisar("registrar un DUI repetido queda en la auditoria",
+        veces_en_auditoria("Registro de votante rechazado") == antes + 1)
 
 print("3. Almacenamiento de un voto cifrado")
-with open(urna.RUTA_URNA, "r", encoding="utf-8") as f:
-    texto_urna = f.read()
-with open(urna.RUTA_VOTANTES, "r", encoding="utf-8") as f:
-    texto_votantes = f.read()
-print("   voto guardado: " + urna.leer_urna()[0]["voto_cifrado"])
-revisar("el nombre del candidato no aparece en urna.json", "Salvador" not in texto_urna)
-revisar("el DUI no aparece en urna.json", "52601815" not in texto_urna)
-revisar("el DUI no aparece en votantes.json", "52601815" not in texto_votantes)
+fila = base_datos.consultar("SELECT * FROM votos WHERE id_eleccion = %s", (id_eleccion,))[0]
+texto_voto = str(fila)
+fila_votante = base_datos.consultar("SELECT * FROM votantes WHERE id_votante = "
+                                    "(SELECT MIN(id_votante) FROM votantes)")[0]
+print("   voto guardado: " + fila["voto_cifrado"])
+revisar("el nombre del candidato no aparece en la tabla votos", "Salvador" not in texto_voto)
+revisar("el numero del candidato no aparece en claro", fila["voto_bd"] != str(ids["Salvador Ardón"]).encode())
+revisar("el DUI no aparece en la tabla votos", "52601815" not in texto_voto)
+revisar("el DUI esta cifrado en la tabla votantes", b"52601815" not in fila_votante["dui_cifrado"])
+revisar("el correo esta cifrado en la tabla votantes", b"@" not in fila_votante["correo_cifrado"])
 # con SHA-256 solo, cualquiera podria sacar el hash del DUI y buscarlo
-revisar("tampoco aparece su SHA-256 simple", cripto.calcular_hash("526018157") not in texto_votantes)
+huellas = [f["huella_dui"] for f in base_datos.consultar("SELECT huella_dui FROM votantes")]
+revisar("tampoco aparece su SHA-256 simple", cripto.calcular_hash("52601815-7") not in huellas)
 
 print("4. Descifrado correcto de un voto")
 voto = cripto.descifrar_voto(entrada, privada)
-print("   voto descifrado: " + voto)
+print("   voto descifrado: candidato numero " + voto)
 revisar("es igual al voto original", voto == pasos["voto_original"])
 
 print("5. Finalizacion de la eleccion y resultados")
@@ -140,17 +217,18 @@ mas_votos = [
     ("78778932-3", "Derian Reyes"),
 ]
 for dui, candidato in mas_votos:
-    urna.emitir_voto(dui, candidato, publica)
+    urna.emitir_voto(dui, ids[candidato], publica, id_eleccion)
 
-urna.cerrar_eleccion()
-ok, mensaje, _, _ = urna.emitir_voto("78657975-9", "Pablo Palacios", publica)
+base_datos.cerrar_eleccion(id_eleccion)
+ok, mensaje, _, _ = urna.emitir_voto("78657975-9", ids["Pablo Palacios"], publica, id_eleccion)
 revisar("despues de cerrar ya no se puede votar", not ok)
 
-resultado = urna.escrutinio(privada)
+resultado = urna.escrutinio(id_eleccion, privada)
 for candidato in resultado["conteo"]:
     print("   " + candidato + ": " + str(resultado["conteo"][candidato]) + " votos")
 esperado = {"Pablo Palacios": 3, "Salvador Ardón": 2, "Walter Flores": 2, "Derian Reyes": 1}
 revisar("el conteo es el esperado", resultado["conteo"] == esperado)
+revisar("el conteo de MySQL (capa 2) es igual", resultado["conteo_bd"] == esperado)
 
 print("6. Votos registrados contra votos contados")
 print("   votantes: " + str(resultado["votantes"]) +
@@ -160,11 +238,13 @@ revisar("los tres numeros coinciden",
         resultado["votantes"] == resultado["registrados"] == resultado["contados"])
 
 print("7. Integridad con sello HMAC")
-revisar("la urna esta intacta", urna.verificar_integridad() == [])
-papeletas = urna.leer_urna()
-papeletas[0]["voto_cifrado"] = "X" + papeletas[0]["voto_cifrado"]   # la modifico a proposito
-urna.escribir_json(urna.RUTA_URNA, papeletas)
-revisar("al modificar una papeleta el sello lo detecta", len(urna.verificar_integridad()) == 1)
+revisar("la urna esta intacta", urna.verificar_integridad(id_eleccion) == [])
+antes = veces_en_auditoria("Intento de modificación de voto")
+revisar("MySQL no deja modificar una papeleta",
+        rechazada("UPDATE votos SET voto_cifrado = CONCAT('X', voto_cifrado) WHERE id_eleccion = %s",
+                  (id_eleccion,)))
+revisar("y el intento queda en la auditoria",
+        veces_en_auditoria("Intento de modificación de voto") > antes)
 
 
 # ---------------------------------------------------------------------
@@ -173,14 +253,20 @@ revisar("al modificar una papeleta el sello lo detecta", len(urna.verificar_inte
 print()
 print("Parte 3: ataques de la revision de seguridad")
 print()
-urna.iniciar_eleccion()
+id_eleccion, ids = eleccion_de_prueba(publica)
+nuevos = []
+for i in range(6):
+    dui = dui_al_azar()
+    base_datos.registrar_votante(dui, "Ataque", str(i), "Sistemas", "ataque@ejemplo.com")
+    nuevos.append(dui)
 
 print("8. Muchos votos con el mismo DUI al mismo tiempo")
 aceptados = []
+rechazos_antes = veces_en_auditoria("Voto rechazado")
 
 
 def votar_a_la_vez():
-    ok, _, _, _ = urna.emitir_voto("90830166-1", "Walter Flores", publica)
+    ok, _, _, _ = urna.emitir_voto(nuevos[0], ids["Walter Flores"], publica, id_eleccion)
     aceptados.append(ok)
 
 
@@ -193,28 +279,50 @@ for hilo in hilos:
     hilo.join()
 print("   de 20 envios se aceptaron: " + str(aceptados.count(True)))
 revisar("solo se acepto un voto", aceptados.count(True) == 1)
-revisar("hay 1 papeleta y 1 votante", urna.total_votos() == 1 and urna.total_votantes() == 1)
+revisar("los 19 rechazados quedaron en la auditoria",
+        veces_en_auditoria("Voto rechazado") == rechazos_antes + 19)
+participacion = base_datos.participacion(id_eleccion)
+revisar("hay 1 papeleta y 1 votante",
+        participacion["votos_en_urna"] == 1 and participacion["participaron"] == 1)
 
-print("9. Lista de votantes sin el orden de llegada")
-for dui in ["13186091-3", "39099603-2", "08246281-4", "94821993-5"]:
-    urna.emitir_voto(dui, "Derian Reyes", publica)
-votantes = urna.leer_json(urna.RUTA_VOTANTES, [])
-revisar("los votantes estan ordenados, no en el orden en que votaron", votantes == sorted(votantes))
+print("9. Votantes y papeletas sin el orden de llegada")
+for dui in nuevos[1:]:
+    urna.emitir_voto(dui, ids["Derian Reyes"], publica, id_eleccion)
+columnas = []
+for tabla in ["votos", "participaciones"]:
+    for fila in base_datos.consultar("SHOW COLUMNS FROM " + tabla):
+        columnas.append(fila["Type"])
+revisar("votos y participaciones no guardan fecha ni hora",
+        not any("date" in tipo or "time" in tipo for tipo in columnas))
+papeletas = [p["papeleta"] for p in urna.leer_urna(id_eleccion)]
+revisar("las papeletas salen ordenadas por su codigo al azar", papeletas == sorted(papeletas))
 
 print("10. Papeleta falsa metida a mano en la urna")
 # el atacante tiene la clave publica, asi que puede cifrar un voto valido,
-# pero solo puede sacarle un SHA-256 normal porque no tiene la clave secreta
-falso, _ = cripto.cifrar_voto("Walter Flores", publica)
-falso["papeleta"] = "FALSA0000000"
-falso["sello"] = cripto.calcular_hash(falso["papeleta"] + falso["nonce"] +
-                                      falso["voto_cifrado"] + falso["clave_envuelta"])
-papeletas = urna.leer_urna()
-papeletas.append(falso)
-urna.escribir_json(urna.RUTA_URNA, papeletas)
-revisar("la papeleta falsa es detectada", urna.verificar_integridad() == ["FALSA0000000"])
-urna.cerrar_eleccion()
-resultado = urna.escrutinio(privada)
-revisar("y no se cuenta en el escrutinio", resultado["contados"] == 5)
+# pero MySQL no acepta un voto que no venga de un votante
+falso, _ = cripto.cifrar_voto(str(ids["Walter Flores"]), publica)
+revisar("la papeleta falsa es rechazada",
+        rechazada("INSERT INTO votos VALUES (%s, %s, %s, %s, %s, 'x', %s, 'x')",
+                  (secrets.token_hex(16), id_eleccion, falso["nonce"], falso["voto_cifrado"],
+                   falso["clave_envuelta"], "0" * 64)))
+
+print("11. Papeleta copiada (duplicada)")
+copia = base_datos.consultar("SELECT * FROM votos WHERE id_eleccion = %s LIMIT 1", (id_eleccion,))[0]
+revisar("la copia es rechazada",
+        rechazada("INSERT INTO votos VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                  (copia["id_voto"], copia["id_eleccion"], copia["nonce"], copia["voto_cifrado"],
+                   copia["clave_envuelta"], copia["voto_bd"], copia["hash"], copia["firma"])))
+
+print("12. Papeleta borrada")
+revisar("el usuario de la aplicacion no puede borrar votos",
+        rechazada("DELETE FROM votos WHERE id_eleccion = %s", (id_eleccion,)))
+revisar("ni borrar quien voto para votar otra vez",
+        rechazada("DELETE FROM participaciones WHERE id_eleccion = %s", (id_eleccion,)))
+
+base_datos.cerrar_eleccion(id_eleccion)
+resultado = urna.escrutinio(id_eleccion, privada)
+revisar("despues de los ataques el escrutinio cuadra",
+        resultado["contados"] == 6 and resultado["coinciden_capas"] and resultado["errores"] == [])
 
 
 # ---------------------------------------------------------------------

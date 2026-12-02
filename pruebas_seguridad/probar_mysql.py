@@ -20,6 +20,11 @@ ADMIN = (adm["mysql"]["usuario"], adm["mysql"]["contrasena"])
 AUDITOR = ("auditor", "Auditor2027!")
 
 res = []
+def dui_nuevo():
+    # un DUI valido al azar, que casi seguro no esta registrado
+    base = "%08d" % secrets.randbelow(10 ** 8)
+    suma = sum(int(d) * (9 - i) for i, d in enumerate(base))
+    return base + "-" + str((10 - suma % 10) % 10)
 def ok(nombre, cond): res.append(bool(cond)); print(("  OK    " if cond else "  FALLO ") + nombre)
 def falla(usuario_clave, sql, args=()):
     c = conectar_como(*usuario_clave)
@@ -56,7 +61,7 @@ for i, d in enumerate(duis):
     if not r[0] and "ya está registrado" not in (r[1] or ""): print("   ", r)
 ok("DUI con dígito verificador malo es rechazado", bd.registrar_votante("52601815-8", "a", "b", "c", "a@b.co")[0] is False)
 ok("DUI repetido (sin guion) es rechazado", bd.registrar_votante("526018157", "a", "b", "c", "a@b.co")[0] is False)
-ok("correo inválido es rechazado", bd.registrar_votante("11111111-1", "a", "b", "c", "no-es-correo")[0] is False)
+ok("correo inválido es rechazado", bd.registrar_votante(dui_nuevo(), "a", "b", "c", "no-es-correo")[0] is False)
 ok("trigger: inserción de votantes auditada", auditoria("Inserción de votante") >= 9)
 
 print("Cifrado")
@@ -78,7 +83,7 @@ for d, k in zip(duis, elegidos):
     r = bd.emitir_voto(d, ide, cands[k], papeleta())
     if not r[0]: print("   ", r)
 ok("9 votos emitidos", bd.participacion(ide)["votos_en_urna"] == 9)
-ok("DUI no registrado no puede votar", bd.emitir_voto("11111111-1", ide, cands[0], papeleta()) == (False, "Este DUI no está registrado como votante."))
+ok("DUI no registrado no puede votar", bd.emitir_voto(dui_nuevo(), ide, cands[0], papeleta()) == (False, "Este DUI no está registrado como votante."))
 ok("candidato de otra elección rechazado", bd.emitir_voto(duis[0], ide, 999999, papeleta())[0] is False)
 ok("voto duplicado rechazado", bd.emitir_voto(duis[0], ide, cands[1], papeleta()) == (False, "Este DUI ya votó. No se puede votar dos veces."))
 v = bd.consultar("SELECT voto_bd FROM votos WHERE id_eleccion = %s", (ide,))

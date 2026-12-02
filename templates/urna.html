@@ -55,6 +55,8 @@
     {% endif %}
 </div>
 
-<p class="nota">Las papeletas se guardan en un orden al azar. Los DUI van en otro archivo, ordenados y solo como sello HMAC, así no se pueden unir con las papeletas.</p>
+<p class="nota">Las papeletas se guardan en la tabla votos ordenadas por su código al azar, sin fecha.
+   Quién votó está en otra tabla (participaciones), así no se pueden unir con las papeletas.
+   La base de datos no deja modificar ni borrar ningún voto.</p>
 
 {% endblock %}

@@ -1,10 +1,129 @@
 {% extends "base.html" %}
 {% block contenido %}
 
+<!-- cada formulario pide el usuario y la contraseña del tribunal.
+     Solo los roles administrador y operador pueden hacer cambios -->
+{% macro credenciales() %}
+    <div class="credenciales">
+        <div>
+            <label class="etiqueta">Usuario del tribunal</label>
+            <input type="text" name="usuario" autocomplete="username" required>
+        </div>
+        <div>
+            <label class="etiqueta">Contraseña</label>
+            <input type="password" name="clave" autocomplete="current-password" required>
+        </div>
+    </div>
+{% endmacro %}
+
 <section class="portada">
     <h1>Administración</h1>
-    <p>Claves del tribunal electoral y reinicio de la elección.</p>
+    <p>Elecciones, candidatos, votantes y claves del tribunal electoral.</p>
 </section>
+
+<div class="tarjeta">
+    <h2>Elección actual</h2>
+    {% if eleccion.id is none %}
+        <p class="suave">Todavía no hay ninguna elección. Crea una abajo.</p>
+    {% else %}
+        <p><strong>{{ eleccion.nombre }}</strong> · {{ eleccion.estado }}</p>
+        <p class="suave">Del {{ eleccion.inicio }} al {{ eleccion.cierre }}</p>
+        {% if participacion %}
+        <div class="cifras tres">
+            <div class="cifra">
+                <span class="cifra-numero">{{ participacion.registrados }}</span>
+                <span class="cifra-texto">votantes registrados</span>
+            </div>
+            <div class="cifra">
+                <span class="cifra-numero">{{ participacion.participaron }}</span>
+                <span class="cifra-texto">ya votaron</span>
+            </div>
+            <div class="cifra">
+                <span class="cifra-numero">{{ participacion.porcentaje_participacion or 0 }}%</span>
+                <span class="cifra-texto">participación</span>
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="tarjeta">
+    <h2>Candidatos</h2>
+    {% if candidatos %}
+    <div class="tabla-envoltura">
+        <table class="tabla">
+            <thead><tr><th>Nombre</th><th>Cargo</th><th>Partido o movimiento</th><th>Fotografía</th></tr></thead>
+            <tbody>
+                {% for c in candidatos %}
+                <tr>
+                    <td>{{ c.nombre }}</td>
+                    <td>{{ c.cargo }}</td>
+                    <td>{{ c.partido }}</td>
+                    <td class="suave">{{ c.fotografia or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="suave">No hay candidatos registrados en esta elección.</p>
+    {% endif %}
+
+    {% if eleccion.estado == 'Activo' %}
+    <form method="post" class="formulario-admin">
+        <input type="hidden" name="accion" value="candidato">
+        <h3>Registrar candidato</h3>
+        <div class="campos">
+            <div><label class="etiqueta">Nombre</label><input type="text" name="nombre" maxlength="100" required></div>
+            <div><label class="etiqueta">Cargo al que aspira</label><input type="text" name="cargo" maxlength="100" required></div>
+            <div><label class="etiqueta">Partido o movimiento</label><input type="text" name="partido" maxlength="100" required></div>
+            <div><label class="etiqueta">Fotografía (ruta o URL)</label><input type="text" name="fotografia" maxlength="255"></div>
+        </div>
+        {{ credenciales() }}
+        <button class="boton" type="submit">Registrar candidato</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="tarjeta">
+    <h2>Registrar votante</h2>
+    <p class="suave">El DUI y el correo se guardan cifrados en la base de datos.
+       Solo puede votar quien esté registrado aquí.</p>
+    <form method="post" class="formulario-admin">
+        <input type="hidden" name="accion" value="votante">
+        <div class="campos">
+            <div><label class="etiqueta">DUI</label>
+                <input type="text" name="dui" placeholder="00000000-0" maxlength="10"
+                       pattern="[0-9]{8}-?[0-9]" autocomplete="off" required></div>
+            <div><label class="etiqueta">Nombre</label><input type="text" name="nombre" maxlength="60" required></div>
+            <div><label class="etiqueta">Apellido</label><input type="text" name="apellido" maxlength="60" required></div>
+            <div><label class="etiqueta">Carrera</label><input type="text" name="carrera" maxlength="100" required></div>
+            <div><label class="etiqueta">Correo electrónico</label><input type="email" name="correo" maxlength="254" required></div>
+        </div>
+        {{ credenciales() }}
+        <button class="boton" type="submit">Registrar votante</button>
+    </form>
+</div>
+
+<div class="tarjeta">
+    <h2>Nueva elección</h2>
+    {% if eleccion.estado == 'Activo' %}
+        <p class="suave">Para crear otra elección primero hay que finalizar la actual en Escrutinio.</p>
+    {% else %}
+    <p class="suave">Las elecciones anteriores y sus votos se quedan guardados: la base de datos
+       no deja borrarlos.</p>
+    <form method="post" class="formulario-admin">
+        <input type="hidden" name="accion" value="eleccion">
+        <div class="campos">
+            <div><label class="etiqueta">Nombre</label><input type="text" name="nombre" maxlength="100" required></div>
+            <div><label class="etiqueta">Fecha de inicio</label><input type="datetime-local" name="inicio" required></div>
+            <div><label class="etiqueta">Fecha de cierre</label><input type="datetime-local" name="cierre" required></div>
+        </div>
+        {{ credenciales() }}
+        <button class="boton" type="submit">Crear elección</button>
+    </form>
+    {% endif %}
+</div>
 
 <div class="tarjeta">
     <h2>Clave pública del tribunal</h2>
@@ -14,22 +133,6 @@
         <summary>Ver clave pública completa</summary>
         <pre class="bloque-codigo">{{ clave_publica }}</pre>
     </details>
-</div>
-
-<div class="tarjeta">
-    <h2>Nueva elección</h2>
-    <p class="suave">Genera un par de claves RSA nuevo y vacía la urna y la lista de votantes.
-       Si se cambian las claves, los votos anteriores ya no se podrían abrir, por eso se borra todo.</p>
-
-    <form method="post">
-        <label for="clave" class="etiqueta">Contraseña del tribunal</label>
-        <input type="password" id="clave" name="clave" required>
-        <label class="casilla">
-            <input type="checkbox" name="confirmar" value="si">
-            Sí, quiero borrar todo y empezar una elección nueva
-        </label>
-        <button class="boton peligro" type="submit">Generar claves y reiniciar</button>
-    </form>
 </div>
 
 {% endblock %}

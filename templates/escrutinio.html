@@ -9,15 +9,23 @@
 {% if resultado is none %}
 
     <div class="tarjeta centrado">
+    {% if eleccion.id is none %}
+        <h2>Todavía no hay una elección</h2>
+        <p class="suave">El tribunal la crea desde Administración.</p>
+    {% else %}
         <h2>La votación sigue abierta</h2>
         <p class="suave">Para contar los votos primero hay que cerrarla. Después ya no se aceptan más votos.</p>
         <form method="post" action="/cerrar"
               onsubmit="return confirm('¿Seguro que quieres cerrar la votación?');">
-            <label for="clave" class="etiqueta">Contraseña del tribunal</label>
+            <label for="usuario" class="etiqueta">Usuario del tribunal</label>
+            <input type="text" id="usuario" name="usuario" autocomplete="username" required>
+            <br><br>
+            <label for="clave" class="etiqueta">Contraseña</label>
             <input type="password" id="clave" name="clave" required>
             <br><br>
             <button class="boton grande" type="submit">Finalizar votación</button>
         </form>
+    {% endif %}
     </div>
 
 {% else %}
@@ -72,6 +80,11 @@
             <p class="correcto">✓ Los votos registrados coinciden con los votos contados</p>
         {% else %}
             <p class="incorrecto">✗ Hay diferencia entre los votos registrados y los contados</p>
+        {% endif %}
+        {% if resultado.coinciden_capas %}
+            <p class="correcto">✓ El conteo de la aplicación (RSA + AES-GCM) es igual al de MySQL (AES_ENCRYPT)</p>
+        {% else %}
+            <p class="incorrecto">✗ El conteo de la aplicación no es igual al de MySQL</p>
         {% endif %}
         {% for error in resultado.errores %}
             <div class="aviso error">{{ error }}</div>

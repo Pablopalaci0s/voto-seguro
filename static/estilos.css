@@ -132,7 +132,7 @@ a { color: #1A3A6E; }
 }
 .etiqueta { display: block; font-weight: bold; margin-bottom: 10px; }
 
-input[type="text"], input[type="password"] {
+input[type="text"], input[type="password"], input[type="email"], input[type="datetime-local"] {
     width: 100%;
     max-width: 320px;
     padding: 12px;
@@ -312,3 +312,15 @@ summary { cursor: pointer; color: #1A3A6E; }
     .candidatos { grid-template-columns: repeat(2, 1fr); }
     .cifras, .cifras.tres { grid-template-columns: 1fr; }
 }
+
+/* ---------- formularios de administracion ---------- */
+
+.formulario-admin { margin-top: 20px; padding-top: 16px; border-top: 1px solid #E2E8F0; }
+.campos, .credenciales {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+.credenciales { padding: 14px; background: #F8FAFC; border-radius: 4px; }
+.campos input, .credenciales input { box-sizing: border-box; max-width: none; }

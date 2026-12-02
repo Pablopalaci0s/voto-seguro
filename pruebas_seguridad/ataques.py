@@ -1,8 +1,10 @@
-# Ataques de la revision de seguridad contra la version ACTUAL (con sellos HMAC).
-# Usa una carpeta temporal, no toca datos/. Se corre desde la carpeta del proyecto:
-#   .venv/bin/python -I pruebas_seguridad/ataques.py . /tmp/datos_ataque
-# Muestra que A1, A2 y A4 estan corregidos, y que A3 sigue abierto:
-# una papeleta duplicada o borrada no se detecta.
+# Ataques de la revision de seguridad contra la version con archivos JSON y
+# sellos HMAC (commit 5f93628 de GitHub). Muestra que A1, A2 y A4 quedaron
+# corregidos ahi, y que A3 seguia abierto: una papeleta duplicada o borrada
+# no se detectaba. Con MySQL esos ataques los rechaza la base (ver pruebas.py,
+# parte 3). Para correrlo hay que tener esa version en otra carpeta:
+#   git worktree add ../voto-seguro-json 5f93628
+#   .venv/bin/python -I pruebas_seguridad/ataques.py ../voto-seguro-json /tmp/datos_ataque
 import os, sys, json, shutil, secrets, threading
 R, D = sys.argv[1], sys.argv[2]; sys.path.insert(0, R)
 import cripto, urna
