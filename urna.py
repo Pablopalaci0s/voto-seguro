@@ -1,17 +1,19 @@
 # La urna electronica y el control de votantes.
 #
 # Todo se guarda en archivos JSON dentro de la carpeta "datos":
-#   - votantes.json -> solo la huella SHA-256 de los DUI que ya votaron
-#   - urna.json     -> los votos cifrados, sin ningun dato del votante
+#   - votantes.json -> solo el sello HMAC de los DUI que ya votaron, ordenados
+#   - urna.json     -> los votos cifrados, sin ningun dato del votante y en
+#                      un orden al azar
 #   - eleccion.json -> si la votacion sigue abierta o ya se cerro
 #
-# Los dos primeros archivos van separados a proposito, asi no hay forma
-# de saber que voto le pertenece a cada persona.
+# Los dos primeros archivos van separados a proposito, y ninguno guarda el
+# orden en que llego la gente. Si se guardaran en el mismo orden, el votante
+# numero 3 de una lista seria la papeleta numero 3 de la otra.
 
 import os
 import json
-import uuid
-import random
+import secrets
+import threading
 from datetime import datetime
 
 import cripto
@@ -23,6 +25,11 @@ CARPETA_DATOS = os.path.join(cripto.CARPETA_BASE, "datos")
 RUTA_VOTANTES = os.path.join(CARPETA_DATOS, "votantes.json")
 RUTA_URNA = os.path.join(CARPETA_DATOS, "urna.json")
 RUTA_ELECCION = os.path.join(CARPETA_DATOS, "eleccion.json")
+
+# Flask puede atender a varias personas al mismo tiempo. Si dos peticiones
+# con el mismo DUI llegan juntas, las dos podrian pasar el "ya voto?" antes
+# de que alguna lo marque. El candado deja pasar a una sola a la vez.
+candado = threading.Lock()
 
 
 # ---------- lectura y escritura de los JSON ----------
@@ -36,8 +43,12 @@ def leer_json(ruta, por_defecto):
 
 def escribir_json(ruta, datos):
     os.makedirs(CARPETA_DATOS, exist_ok=True)
-    with open(ruta, "w", encoding="utf-8") as f:
+    # primero escribo en un archivo temporal y luego lo cambio por el real.
+    # Asi nadie llega a leer un JSON escrito a medias
+    temporal = ruta + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as f:
         json.dump(datos, f, indent=2, ensure_ascii=False)
+    os.replace(temporal, ruta)
 
 
 # ---------- estado de la eleccion ----------
@@ -99,14 +110,16 @@ def dui_valido(dui):
 
 
 def ya_voto(dui):
-    huella = cripto.calcular_hash(limpiar_dui(dui))
-    return huella in leer_json(RUTA_VOTANTES, [])
+    sello = cripto.calcular_sello(limpiar_dui(dui))
+    return sello in leer_json(RUTA_VOTANTES, [])
 
 
 def marcar_como_votante(dui):
-    # no guardo el DUI tal cual, solo su hash
+    # no guardo el DUI tal cual, solo su sello HMAC
     votantes = leer_json(RUTA_VOTANTES, [])
-    votantes.append(cripto.calcular_hash(limpiar_dui(dui)))
+    votantes.append(cripto.calcular_sello(limpiar_dui(dui)))
+    # los ordeno para que la lista no diga quien voto primero
+    votantes.sort()
     escribir_json(RUTA_VOTANTES, votantes)
 
 
@@ -124,23 +137,40 @@ def total_votos():
     return len(leer_urna())
 
 
-def hash_de_entrada(entrada):
-    # la huella se saca de las tres partes cifradas juntas
-    contenido = entrada["nonce"] + entrada["voto_cifrado"] + entrada["clave_envuelta"]
-    return cripto.calcular_hash(contenido)
+def sello_de_entrada(entrada):
+    # el sello se saca de las partes de la papeleta con HMAC. Con un hash
+    # normal alguien podria meter una papeleta falsa y calcularle su hash,
+    # pero sin la clave secreta del servidor no puede hacer un sello valido
+    contenido = entrada["papeleta"] + entrada["nonce"] + entrada["voto_cifrado"] + entrada["clave_envuelta"]
+    return cripto.calcular_sello(contenido)
+
+
+def codigo_nuevo(urna):
+    # 12 caracteres al azar, y reviso que no se repita con otra papeleta
+    usados = []
+    for entrada in urna:
+        usados.append(entrada["papeleta"])
+    codigo = secrets.token_hex(6).upper()
+    while codigo in usados:
+        codigo = secrets.token_hex(6).upper()
+    return codigo
 
 
 def guardar_en_urna(paquete):
     urna = leer_urna()
     entrada = {
         # un codigo al azar para identificar la papeleta, no tiene nada del votante
-        "papeleta": uuid.uuid4().hex[:8].upper(),
+        "papeleta": codigo_nuevo(urna),
         "nonce": paquete["nonce"],
         "voto_cifrado": paquete["voto_cifrado"],
         "clave_envuelta": paquete["clave_envuelta"],
     }
-    entrada["hash"] = hash_de_entrada(entrada)
-    urna.append(entrada)
+    entrada["sello"] = sello_de_entrada(entrada)
+
+    # la meto en una posicion al azar y no al final, asi el orden de la urna
+    # no dice en que orden llego cada persona
+    posicion = secrets.randbelow(len(urna) + 1)
+    urna.insert(posicion, entrada)
     escribir_json(RUTA_URNA, urna)
     return entrada
 
@@ -160,14 +190,21 @@ def emitir_voto(dui, candidato, clave_publica):
     if candidato not in CANDIDATOS:
         return False, "Ese candidato no existe.", None, None
 
-    if ya_voto(dui):
-        return False, "Este DUI ya votó. No se puede votar dos veces.", None, None
-
     paquete, pasos = cripto.cifrar_voto(candidato, clave_publica)
-    entrada = guardar_en_urna(paquete)
 
-    # se marca hasta el final, por si algo fallo antes no se pierde el derecho a votar
-    marcar_como_votante(dui)
+    # desde revisar si ya voto hasta marcarlo, solo puede pasar una persona
+    with candado:
+        if not estado_eleccion()["abierta"]:
+            return False, "La votación ya fue cerrada.", None, None
+
+        if ya_voto(dui):
+            return False, "Este DUI ya votó. No se puede votar dos veces.", None, None
+
+        # primero lo marco y despues guardo la papeleta. Si algo fallara en
+        # medio, la persona pierde su voto pero no puede votar dos veces
+        marcar_como_votante(dui)
+        entrada = guardar_en_urna(paquete)
+
     return True, "Tu voto fue emitido y guardado cifrado en la urna.", pasos, entrada
 
 
@@ -175,7 +212,7 @@ def verificar_integridad():
     # revisa que ninguna papeleta haya sido cambiada desde que se guardo
     malas = []
     for entrada in leer_urna():
-        if hash_de_entrada(entrada) != entrada["hash"]:
+        if sello_de_entrada(entrada) != entrada.get("sello"):
             malas.append(entrada["papeleta"])
     return malas
 
@@ -188,7 +225,7 @@ def escrutinio(clave_privada):
     # revuelvo las papeletas antes de abrirlas, asi el orden en que se
     # votó no da pistas de quien voto por quien
     papeletas = urna[:]
-    random.shuffle(papeletas)
+    secrets.SystemRandom().shuffle(papeletas)
 
     # empiezo todos los candidatos en cero
     conteo = {}
@@ -198,8 +235,8 @@ def escrutinio(clave_privada):
     errores = []
 
     for entrada in papeletas:
-        if hash_de_entrada(entrada) != entrada["hash"]:
-            errores.append(entrada["papeleta"] + ": la huella no coincide")
+        if sello_de_entrada(entrada) != entrada.get("sello"):
+            errores.append(entrada["papeleta"] + ": el sello no coincide")
             continue
         try:
             voto = cripto.descifrar_voto(entrada, clave_privada)
@@ -212,11 +249,9 @@ def escrutinio(clave_privada):
         else:
             errores.append(entrada["papeleta"] + ": candidato desconocido")
 
-        detalle.append({
-            "papeleta": entrada["papeleta"],
-            "voto_cifrado": entrada["voto_cifrado"][:24] + "...",
-            "voto_descifrado": voto,
-        })
+        # en el detalle no va el codigo de papeleta. Si fuera, el votante
+        # podria ensenarle su comprobante a alguien y probar por quien voto
+        detalle.append(voto)
 
     return {
         "conteo": conteo,

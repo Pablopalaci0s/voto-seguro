@@ -132,7 +132,7 @@ a { color: #1A3A6E; }
 }
 .etiqueta { display: block; font-weight: bold; margin-bottom: 10px; }
 
-input[type="text"] {
+input[type="text"], input[type="password"] {
     width: 100%;
     max-width: 320px;
     padding: 12px;

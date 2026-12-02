@@ -4,16 +4,28 @@
 # Este archivo solo se encarga de las paginas. La criptografia esta en
 # cripto.py y el manejo de la urna en urna.py.
 
+import os
+import hmac
 import json
 from datetime import datetime
 
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, make_response
 
 import cripto
 import urna
 
 
 app = Flask(__name__)
+
+# contraseña del tribunal para cerrar o reiniciar la eleccion.
+# Se puede cambiar antes de abrir la app con:
+#   export VOTO_CLAVE_ADMIN="otra-clave"
+CLAVE_ADMIN = os.environ.get("VOTO_CLAVE_ADMIN", "tribunal2026")
+
+
+def clave_correcta(escrita):
+    # compare_digest compara sin dar pistas por el tiempo que tarda
+    return hmac.compare_digest(escrita.encode("utf-8"), CLAVE_ADMIN.encode("utf-8"))
 
 
 def obtener_claves():
@@ -63,7 +75,7 @@ def votar():
     # aqui se descifra de verdad para comprobar que funciona
     descifrado = cripto.descifrar_voto(entrada, privada)
 
-    return mostrar(
+    pagina = mostrar(
         "recorrido.html",
         pasos=pasos,
         entrada=entrada,
@@ -72,6 +84,12 @@ def votar():
         coincide=(descifrado == pasos["voto_original"]),
         hora=datetime.now().strftime("%d/%m/%Y %H:%M"),
     )
+
+    # no-store le dice al navegador que no guarde esta pagina. Si la
+    # guardara, el siguiente votante podria regresar y ver el voto anterior
+    respuesta = make_response(pagina)
+    respuesta.headers["Cache-Control"] = "no-store"
+    return respuesta
 
 
 # ---------------------------------------------------------------------
@@ -134,6 +152,9 @@ def escrutinio():
 
 @app.route("/cerrar", methods=["POST"])
 def cerrar():
+    if not clave_correcta(request.form.get("clave", "")):
+        return mostrar("escrutinio.html", resultado=None,
+                       error="Contraseña del tribunal incorrecta.")
     urna.cerrar_eleccion()
     return redirect("/escrutinio")
 
@@ -147,12 +168,15 @@ def admin():
     aviso = None
 
     if request.method == "POST":
-        if request.form.get("confirmar") != "si":
+        if not clave_correcta(request.form.get("clave", "")):
+            error = "Contraseña del tribunal incorrecta."
+        elif request.form.get("confirmar") != "si":
             error = "Marca la casilla de confirmación para reiniciar."
         else:
             # claves nuevas = urna nueva, porque las viejas ya no se podrian abrir
             privada, publica = cripto.generar_claves()
             cripto.guardar_claves(privada, publica)
+            cripto.generar_secreto()
             urna.iniciar_eleccion()
             aviso = "Se generaron claves nuevas y la elección empezó de cero."
 

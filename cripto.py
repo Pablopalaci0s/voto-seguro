@@ -9,6 +9,7 @@
 #      y con ella leer el voto. Eso pasa hasta el escrutinio.
 
 import os
+import hmac
 import base64
 import hashlib
 
@@ -22,6 +23,7 @@ CARPETA_BASE = os.path.dirname(os.path.abspath(__file__))
 CARPETA_CLAVES = os.path.join(CARPETA_BASE, "datos", "claves")
 RUTA_PRIVADA = os.path.join(CARPETA_CLAVES, "privada.pem")
 RUTA_PUBLICA = os.path.join(CARPETA_CLAVES, "publica.pem")
+RUTA_SECRETO = os.path.join(CARPETA_CLAVES, "secreto.key")
 
 
 # ---------- pequeñas ayudas para mostrar bytes ----------
@@ -41,6 +43,33 @@ def calcular_hash(texto):
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
+# ---------- clave secreta del servidor para los sellos HMAC ----------
+
+# El SHA-256 solo no alcanza: cualquiera lo puede calcular. Por ejemplo,
+# solo hay 100 millones de DUI posibles y se pueden probar todos en
+# un par de minutos. Con HMAC se mezcla el texto con una clave secreta,
+# y sin esa clave no se puede calcular ni falsificar el resultado.
+
+def generar_secreto():
+    os.makedirs(CARPETA_CLAVES, exist_ok=True)
+    with open(RUTA_SECRETO, "wb") as f:
+        f.write(os.urandom(32))
+    # 600 = solo el dueño del archivo lo puede leer
+    os.chmod(RUTA_SECRETO, 0o600)
+
+
+def cargar_secreto():
+    if not os.path.exists(RUTA_SECRETO):
+        generar_secreto()
+    with open(RUTA_SECRETO, "rb") as f:
+        return f.read()
+
+
+def calcular_sello(texto):
+    secreto = cargar_secreto()
+    return hmac.new(secreto, texto.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
 # ---------- claves RSA de la junta electoral ----------
 
 def generar_claves(tamano=2048):
@@ -54,7 +83,8 @@ def guardar_claves(privada, publica):
     os.makedirs(CARPETA_CLAVES, exist_ok=True)
 
     # la privada la guardo sin contraseña para que sea facil la demo,
-    # en un sistema real esto tendria que ir protegido
+    # pero con permiso 600 para que otros usuarios del equipo no la lean.
+    # En un sistema real tendria que ir con contraseña y en otro equipo
     pem_privada = privada.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
@@ -67,6 +97,7 @@ def guardar_claves(privada, publica):
 
     with open(RUTA_PRIVADA, "wb") as f:
         f.write(pem_privada)
+    os.chmod(RUTA_PRIVADA, 0o600)
     with open(RUTA_PUBLICA, "wb") as f:
         f.write(pem_publica)
 

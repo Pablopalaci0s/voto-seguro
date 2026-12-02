@@ -7,6 +7,7 @@
 
 import os
 import shutil
+import threading
 
 import cripto
 import urna
@@ -18,6 +19,8 @@ urna.CARPETA_DATOS = CARPETA_PRUEBA
 urna.RUTA_VOTANTES = os.path.join(CARPETA_PRUEBA, "votantes.json")
 urna.RUTA_URNA = os.path.join(CARPETA_PRUEBA, "urna.json")
 urna.RUTA_ELECCION = os.path.join(CARPETA_PRUEBA, "eleccion.json")
+cripto.CARPETA_CLAVES = CARPETA_PRUEBA
+cripto.RUTA_SECRETO = os.path.join(CARPETA_PRUEBA, "secreto.key")
 
 # aqui voy guardando True o False por cada prueba
 resultados = []
@@ -117,6 +120,8 @@ print("   voto guardado: " + urna.leer_urna()[0]["voto_cifrado"])
 revisar("el nombre del candidato no aparece en urna.json", "Salvador" not in texto_urna)
 revisar("el DUI no aparece en urna.json", "52601815" not in texto_urna)
 revisar("el DUI no aparece en votantes.json", "52601815" not in texto_votantes)
+# con SHA-256 solo, cualquiera podria sacar el hash del DUI y buscarlo
+revisar("tampoco aparece su SHA-256 simple", cripto.calcular_hash("526018157") not in texto_votantes)
 
 print("4. Descifrado correcto de un voto")
 voto = cripto.descifrar_voto(entrada, privada)
@@ -154,12 +159,62 @@ print("   votantes: " + str(resultado["votantes"]) +
 revisar("los tres numeros coinciden",
         resultado["votantes"] == resultado["registrados"] == resultado["contados"])
 
-print("7. Integridad con hash SHA-256")
+print("7. Integridad con sello HMAC")
 revisar("la urna esta intacta", urna.verificar_integridad() == [])
 papeletas = urna.leer_urna()
 papeletas[0]["voto_cifrado"] = "X" + papeletas[0]["voto_cifrado"]   # la modifico a proposito
 urna.escribir_json(urna.RUTA_URNA, papeletas)
-revisar("al modificar una papeleta el hash lo detecta", len(urna.verificar_integridad()) == 1)
+revisar("al modificar una papeleta el sello lo detecta", len(urna.verificar_integridad()) == 1)
+
+
+# ---------------------------------------------------------------------
+# Parte 3: ataques que salieron en la revision de seguridad
+# ---------------------------------------------------------------------
+print()
+print("Parte 3: ataques de la revision de seguridad")
+print()
+urna.iniciar_eleccion()
+
+print("8. Muchos votos con el mismo DUI al mismo tiempo")
+aceptados = []
+
+
+def votar_a_la_vez():
+    ok, _, _, _ = urna.emitir_voto("90830166-1", "Walter Flores", publica)
+    aceptados.append(ok)
+
+
+hilos = []
+for i in range(20):
+    hilos.append(threading.Thread(target=votar_a_la_vez))
+for hilo in hilos:
+    hilo.start()
+for hilo in hilos:
+    hilo.join()
+print("   de 20 envios se aceptaron: " + str(aceptados.count(True)))
+revisar("solo se acepto un voto", aceptados.count(True) == 1)
+revisar("hay 1 papeleta y 1 votante", urna.total_votos() == 1 and urna.total_votantes() == 1)
+
+print("9. Lista de votantes sin el orden de llegada")
+for dui in ["13186091-3", "39099603-2", "08246281-4", "94821993-5"]:
+    urna.emitir_voto(dui, "Derian Reyes", publica)
+votantes = urna.leer_json(urna.RUTA_VOTANTES, [])
+revisar("los votantes estan ordenados, no en el orden en que votaron", votantes == sorted(votantes))
+
+print("10. Papeleta falsa metida a mano en la urna")
+# el atacante tiene la clave publica, asi que puede cifrar un voto valido,
+# pero solo puede sacarle un SHA-256 normal porque no tiene la clave secreta
+falso, _ = cripto.cifrar_voto("Walter Flores", publica)
+falso["papeleta"] = "FALSA0000000"
+falso["sello"] = cripto.calcular_hash(falso["papeleta"] + falso["nonce"] +
+                                      falso["voto_cifrado"] + falso["clave_envuelta"])
+papeletas = urna.leer_urna()
+papeletas.append(falso)
+urna.escribir_json(urna.RUTA_URNA, papeletas)
+revisar("la papeleta falsa es detectada", urna.verificar_integridad() == ["FALSA0000000"])
+urna.cerrar_eleccion()
+resultado = urna.escrutinio(privada)
+revisar("y no se cuenta en el escrutinio", resultado["contados"] == 5)
 
 
 # ---------------------------------------------------------------------

@@ -13,6 +13,9 @@
         <p class="suave">Para contar los votos primero hay que cerrarla. Después ya no se aceptan más votos.</p>
         <form method="post" action="/cerrar"
               onsubmit="return confirm('¿Seguro que quieres cerrar la votación?');">
+            <label for="clave" class="etiqueta">Contraseña del tribunal</label>
+            <input type="password" id="clave" name="clave" required>
+            <br><br>
             <button class="boton grande" type="submit">Finalizar votación</button>
         </form>
     </div>
@@ -75,16 +78,17 @@
         {% endfor %}
 
         <details>
-            <summary>Ver cada papeleta descifrada</summary>
+            <summary>Ver cada voto descifrado</summary>
+            <p class="nota">Van revueltos y sin el código de papeleta, para que nadie pueda
+               usar su comprobante para demostrar por quién votó.</p>
             <div class="tabla-envoltura">
                 <table class="tabla">
-                    <thead><tr><th>Papeleta</th><th>Cifrado</th><th>Descifrado</th></tr></thead>
+                    <thead><tr><th>#</th><th>Voto descifrado</th></tr></thead>
                     <tbody>
-                        {% for d in resultado.detalle %}
+                        {% for voto in resultado.detalle %}
                         <tr>
-                            <td class="mono">{{ d.papeleta }}</td>
-                            <td class="mono suave">{{ d.voto_cifrado }}</td>
-                            <td>{{ d.voto_descifrado }}</td>
+                            <td class="suave">{{ loop.index }}</td>
+                            <td>{{ voto }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

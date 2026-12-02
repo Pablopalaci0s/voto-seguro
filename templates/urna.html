@@ -19,7 +19,7 @@
 
 {% if malas is not none %}
     {% if malas|length == 0 %}
-        <div class="aviso ok">Todas las papeletas están intactas. Ningún hash cambió.</div>
+        <div class="aviso ok">Todas las papeletas están intactas. Ningún sello cambió.</div>
     {% else %}
         <div class="aviso error">Papeletas alteradas: {{ malas|join(', ') }}</div>
     {% endif %}
@@ -37,14 +37,14 @@
     <div class="tabla-envoltura">
         <table class="tabla">
             <thead>
-                <tr><th>Papeleta</th><th>Voto cifrado</th><th>Hash SHA-256</th></tr>
+                <tr><th>Papeleta</th><th>Voto cifrado</th><th>Sello HMAC-SHA256</th></tr>
             </thead>
             <tbody>
                 {% for p in papeletas %}
                 <tr>
                     <td class="mono">{{ p.papeleta }}</td>
                     <td class="mono suave">{{ p.voto_cifrado[:28] }}…</td>
-                    <td class="mono suave">{{ p.hash[:20] }}…</td>
+                    <td class="mono suave">{{ p.sello[:20] }}…</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -55,6 +55,6 @@
     {% endif %}
 </div>
 
-<p class="nota">Los DUI se guardan en otro archivo y solo como hash, así no se pueden unir con las papeletas.</p>
+<p class="nota">Las papeletas se guardan en un orden al azar. Los DUI van en otro archivo, ordenados y solo como sello HMAC, así no se pueden unir con las papeletas.</p>
 
 {% endblock %}
