@@ -1,7 +1,7 @@
 # Voto Seguro: cómo instalar, arrancar y usar el sistema
 
 Este documento explica el proceso completo, paso a paso. Está escrito para **Fedora Linux**
-con **MariaDB**. Si se usa otro sistema o MySQL 8, ver la sección 9.
+con **MariaDB**. Para Mac, ver la sección 10. Para MySQL 8 en Linux, la sección 9.
 
 | Si quieres... | Ve a |
 |---|---|
@@ -252,9 +252,9 @@ elecciones en la base de prueba. `pruebas_seguridad/probar_web.py` no corre si h
 elección activa en el sitio de prueba: primero hay que finalizarla.
 
 ```bash
-.venv/bin/python pruebas.py                                              # 62 pruebas
-.venv/bin/python -I pruebas_seguridad/probar_mysql.py .                  # 39 pruebas de la base
-.venv/bin/python -I pruebas_seguridad/probar_web.py . /tmp/claves_web    # 28 pruebas de la web
+.venv/bin/python pruebas.py                                              # pruebas principales
+.venv/bin/python -I pruebas_seguridad/probar_mysql.py .                  # pruebas de la base de datos
+.venv/bin/python -I pruebas_seguridad/probar_web.py . /tmp/claves_web    # pruebas de la aplicación web
 ```
 
 ---
@@ -365,10 +365,75 @@ sed -e "s/sistema_votacion/sistema_votacion_prueba/g" -e "s/votacion_claves/vota
 
 ---
 
-## 9. Si se usa MySQL 8 en lugar de MariaDB
+## 9. Linux con MySQL 8 en lugar de MariaDB
 
 - Instalar `mysql-server` en lugar de `mariadb-server`. El servicio se llama `mysqld`:
   `sudo systemctl enable --now mysqld`.
 - En `esquema.sql`, en las tres líneas `SET DEFAULT ROLE` del final, cambiar `FOR` por
-  `TO`.
+  `TO`. O agregar al `sed` de la sección 2.5:
+  `-e "s/^SET DEFAULT ROLE \(.*\) FOR /SET DEFAULT ROLE \1 TO /"`.
 - En los comandos de este documento, cambiar `mariadb` por `mysql`.
+
+---
+
+## 10. Mac (MySQL de Oracle)
+
+En Mac se usa **MySQL Community Server de Oracle** en lugar de MariaDB. Todo lo demás
+(Python, la aplicación y las pruebas) funciona igual. Solo cambian los comandos de la base
+de datos.
+
+### 10.1 Instalar
+
+- **MySQL:** el instalador `.dmg` de MySQL Community Server, de dev.mysql.com. Durante la
+  instalación se elige la contraseña de `root` de MySQL. MySQL queda en `/usr/local/mysql`.
+- **Python 3 y git:** si no los tienes, el instalador de python.org y `xcode-select --install`.
+
+MySQL se enciende y se apaga desde **Configuración del Sistema → MySQL**.
+
+### 10.2 Crear las bases de datos
+
+Lo mismo que la sección 2.5, con dos diferencias:
+- en lugar de `sudo mariadb` se usa `/usr/local/mysql/bin/mysql -u root -p`, que pide la
+  contraseña de `root` de MySQL;
+- MySQL 8 escribe `SET DEFAULT ROLE ... TO` en lugar de `FOR`, así que el `sed` también
+  cambia eso.
+
+```bash
+cd voto-seguro
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+CLAVE_ADMIN=$(python3 -c "import secrets; print(secrets.token_urlsafe(24))")
+CLAVE_OPERADOR=$(python3 -c "import secrets; print(secrets.token_urlsafe(24))")
+
+sed -e "s/CAMBIAR_CONTRASENA_ADMIN/$CLAVE_ADMIN/" -e "s/CAMBIAR_CONTRASENA_OPERADOR/$CLAVE_OPERADOR/" \
+    -e "s/^SET DEFAULT ROLE \(.*\) FOR /SET DEFAULT ROLE \1 TO /" \
+    esquema.sql | /usr/local/mysql/bin/mysql -u root -p
+
+sed -e "s/sistema_votacion/sistema_votacion_prueba/g" -e "s/votacion_claves/votacion_claves_prueba/g" \
+    -e "s/^SET DEFAULT ROLE \(.*\) FOR /SET DEFAULT ROLE \1 TO /" \
+    esquema.sql | /usr/local/mysql/bin/mysql -u root -p
+
+mkdir -p datos
+(umask 077
+ printf '[mysql]\nhost = localhost\npuerto = 3306\nusuario = operador\ncontrasena = %s\nbase = sistema_votacion\n' "$CLAVE_OPERADOR" > datos/bd.ini
+ printf '[mysql]\nhost = localhost\npuerto = 3306\nusuario = admin_votacion\ncontrasena = %s\nbase = sistema_votacion\n' "$CLAVE_ADMIN" > datos/bd_admin.ini)
+
+.venv/bin/python cargar_datos.py
+```
+
+Para comprobarlo:
+
+```bash
+/usr/local/mysql/bin/mysql -u root -p sistema_votacion -e "SHOW FULL TABLES;"
+```
+
+### 10.3 Usarlo
+
+- **Abrir la aplicación:** igual que en la sección 3.2 (`.venv/bin/python app.py`).
+- **Ver la base de datos:** igual que en la sección 6, cambiando `mariadb` por
+  `/usr/local/mysql/bin/mysql`. Los comandos que en Linux llevan `sudo mariadb` aquí son
+  `/usr/local/mysql/bin/mysql -u root -p`.
+
+> Si MySQL tiene **GTID** activado (`SELECT @@gtid_mode;` devuelve `ON`), la tabla
+> `auditoria` tiene que ser InnoDB. `esquema.sql` ya la crea así.
