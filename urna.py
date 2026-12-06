@@ -26,12 +26,24 @@ def eleccion_actual():
     fila = base_datos.eleccion_actual()
     if fila is None:
         return {"id": None, "nombre": None, "abierta": False, "estado": None,
-                "inicio": None, "cierre": None, "huella_clave": None}
+                "inicio": None, "cierre": None, "huella_clave": None,
+                "segundos_para_abrir": 0, "segundos_para_cerrar": 0, "duracion": 0}
 
     ahora = datetime.now()
     abierta = (fila["estado"] == "Activo"
                and fila["fecha_inicio"] <= ahora <= fila["fecha_cierre"])
+
+    # para el contador de la pagina principal. Se manda cuantos segundos
+    # faltan (y no la hora) para que no importe la zona horaria ni si el
+    # reloj de la computadora del votante esta mal
+    segundos_para_abrir = max(0, int((fila["fecha_inicio"] - ahora).total_seconds()))
+    segundos_para_cerrar = max(0, int((fila["fecha_cierre"] - ahora).total_seconds()))
+    duracion = max(1, int((fila["fecha_cierre"] - fila["fecha_inicio"]).total_seconds()))
+
     return {
+        "segundos_para_abrir": segundos_para_abrir,
+        "segundos_para_cerrar": segundos_para_cerrar,
+        "duracion": duracion,
         "id": fila["id_eleccion"],
         "nombre": fila["nombre"],
         "abierta": abierta,

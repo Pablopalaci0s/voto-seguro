@@ -1,23 +1,85 @@
 {% extends "base.html" %}
 {% block contenido %}
 
-<section class="portada">
-    <h1>{{ eleccion.nombre or 'Elección estudiantil' }}</h1>
-    <p>Tu voto se cifra antes de guardarse en la urna. Solo el tribunal puede abrirlo, y hasta el escrutinio.</p>
+{# el contador cuenta hacia el cierre, o hacia la apertura si todavia no empieza #}
+{% if eleccion.abierta %}
+    {% set modo = 'cierre' %}
+    {% set segundos = eleccion.segundos_para_cerrar %}
+{% elif eleccion.estado == 'Activo' and eleccion.segundos_para_abrir > 0 %}
+    {% set modo = 'apertura' %}
+    {% set segundos = eleccion.segundos_para_abrir %}
+{% else %}
+    {% set modo = none %}
+    {% set segundos = 0 %}
+{% endif %}
+
+<section class="hero">
+    <div class="hero-texto">
+        <span class="hero-etiqueta">Elección 2026 · Representante estudiantil</span>
+        {# el guion de la fecha se cambia por uno que no corta la linea (U+2011) #}
+        <h1>{{ (eleccion.nombre or 'Elección estudiantil') | replace('-', '‑') }}</h1>
+        <p>Tu voto se cifra antes de guardarse en la urna. Solo el tribunal puede abrirlo, y hasta el escrutinio.</p>
+
+        {% if eleccion.id is not none %}
+        <dl class="hero-datos">
+            <div><dt>Inicio</dt><dd>{{ eleccion.inicio }}</dd></div>
+            <div><dt>Cierre</dt><dd>{{ eleccion.cierre }}</dd></div>
+            <div><dt>En la urna</dt><dd>{{ total_urna }} {{ 'voto' if total_urna == 1 else 'votos' }}</dd></div>
+        </dl>
+        {% endif %}
+    </div>
+
+    {% if modo %}
+    {# los numeros ya vienen calculados del servidor, asi se ven bien aunque
+       el navegador no tenga JavaScript. El script de abajo los va bajando #}
+    <div class="contador" id="contador" role="timer"
+         data-segundos="{{ segundos }}" data-duracion="{{ eleccion.duracion }}" data-modo="{{ modo }}">
+        <span class="contador-titulo" id="contador-titulo">
+            {{ 'La votación cierra en' if modo == 'cierre' else 'La votación abre en' }}
+        </span>
+        <div class="contador-cifras">
+            <div class="cifra-tiempo{{ ' oculto' if segundos < 86400 }}" id="caja-dias">
+                <span class="valor" id="dias">{{ '%02d' % (segundos // 86400) }}</span>
+                <span class="unidad">días</span>
+            </div>
+            <div class="cifra-tiempo">
+                <span class="valor" id="horas">{{ '%02d' % (segundos % 86400 // 3600) }}</span>
+                <span class="unidad">horas</span>
+            </div>
+            <div class="cifra-tiempo">
+                <span class="valor" id="minutos">{{ '%02d' % (segundos % 3600 // 60) }}</span>
+                <span class="unidad">minutos</span>
+            </div>
+            <div class="cifra-tiempo">
+                <span class="valor" id="segundos">{{ '%02d' % (segundos % 60) }}</span>
+                <span class="unidad">segundos</span>
+            </div>
+        </div>
+        {% if modo == 'cierre' %}
+        <div class="progreso" aria-hidden="true">
+            <div class="progreso-relleno" id="progreso"
+                 style="width: {{ (100 - segundos * 100 / eleccion.duracion) | round(1) }}%"></div>
+        </div>
+        <span class="contador-pie">Cierra el {{ eleccion.cierre }}</span>
+        {% else %}
+        <span class="contador-pie">Abre el {{ eleccion.inicio }}</span>
+        {% endif %}
+    </div>
+    {% endif %}
 </section>
 
 {% if eleccion.id is none %}
-    <div class="tarjeta centrado">
+    <div class="tarjeta centrado vacio">
         <h2>Todavía no hay una elección</h2>
         <p class="suave">El tribunal la crea desde Administración.</p>
     </div>
-{% elif eleccion.estado == 'Activo' and not eleccion.abierta %}
-    <div class="tarjeta centrado">
-        <h2>La votación no está abierta</h2>
+{% elif eleccion.estado == 'Activo' and not eleccion.abierta and eleccion.segundos_para_abrir > 0 %}
+    <div class="tarjeta centrado vacio">
+        <h2>La votación todavía no abre</h2>
         <p class="suave">Se puede votar del {{ eleccion.inicio }} al {{ eleccion.cierre }}.</p>
     </div>
 {% elif not eleccion.abierta %}
-    <div class="tarjeta centrado">
+    <div class="tarjeta centrado vacio">
         <h2>La votación ya terminó</h2>
         <p class="suave">Ya no se aceptan más votos.</p>
         <a class="boton" href="/escrutinio">Ver resultados</a>
@@ -47,10 +109,12 @@
                 <label class="candidato color{{ loop.index0 }}">
                     <input type="radio" name="candidato" value="{{ c.id_candidato }}">
                     <span class="candidato-caja">
-                        <span class="check">✓</span>
-                        <span class="avatar">{{ c.nombre.split()[0][0] }}{{ c.nombre.split()[-1][0] }}</span>
-                        <span class="candidato-nombre">{{ c.nombre }}</span>
-                        <span class="candidato-lista">{{ c.partido }} · {{ c.cargo }}</span>
+                        <span class="numero-lista">{{ loop.index }}</span>
+                        <span class="candidato-datos">
+                            <span class="candidato-nombre">{{ c.nombre }}</span>
+                            <span class="candidato-lista">{{ c.partido }} · {{ c.cargo }}</span>
+                        </span>
+                        <span class="marca">X</span>
                     </span>
                 </label>
                 {% endfor %}
@@ -61,12 +125,60 @@
     <div class="bloque">
         <span class="numero-paso">3</span>
         <div class="bloque-cuerpo">
-            <button type="submit" class="boton grande">🔒 Cifrar y emitir voto</button>
+            <button type="submit" class="boton grande">Cifrar y emitir voto</button>
             <p class="nota">Solo se puede votar una vez por DUI.</p>
         </div>
     </div>
 
 </form>
 {% endif %}
+
+<script>
+// Contador en vivo. El servidor manda cuantos segundos faltan y aqui solo
+// se van restando. La hora de esta computadora solo se usa para medir
+// cuanto tiempo paso desde que se abrio la pagina, asi que no importa si
+// su reloj esta adelantado o atrasado.
+var caja = document.getElementById("contador");
+if (caja) {
+    var segundosIniciales = Number(caja.dataset.segundos);
+    var duracion = Number(caja.dataset.duracion);
+    var modo = caja.dataset.modo;
+    var fin = Date.now() + segundosIniciales * 1000;
+    var reloj = null;
+
+    function dosCifras(numero) {
+        return (numero < 10 ? "0" : "") + numero;
+    }
+
+    function actualizar() {
+        var falta = Math.max(0, Math.round((fin - Date.now()) / 1000));
+
+        document.getElementById("dias").textContent = dosCifras(Math.floor(falta / 86400));
+        document.getElementById("horas").textContent = dosCifras(Math.floor(falta % 86400 / 3600));
+        document.getElementById("minutos").textContent = dosCifras(Math.floor(falta % 3600 / 60));
+        document.getElementById("segundos").textContent = dosCifras(falta % 60);
+        document.getElementById("caja-dias").classList.toggle("oculto", falta < 86400);
+
+        var barra = document.getElementById("progreso");
+        if (barra) {
+            barra.style.width = (100 - falta * 100 / duracion) + "%";
+        }
+
+        // en los ultimos 5 minutos el contador se pone en rojo
+        caja.classList.toggle("urgente", modo === "cierre" && falta <= 300);
+
+        if (falta === 0) {
+            clearInterval(reloj);
+            document.getElementById("contador-titulo").textContent =
+                modo === "cierre" ? "La votación terminó" : "La votación ya abrió";
+            // recargo para que el servidor muestre la pagina que corresponde
+            setTimeout(function () { location.reload(); }, 2000);
+        }
+    }
+
+    reloj = setInterval(actualizar, 1000);
+    actualizar();
+}
+</script>
 
 {% endblock %}

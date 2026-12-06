@@ -53,7 +53,7 @@
             <h3>Cifrado</h3>
             <p>Se creó una clave secreta solo para tu voto y con ella se cerró el voto (AES-GCM).
                Después esa clave se guardó con la llave pública del tribunal (RSA).</p>
-            <div class="dato">🔑 {{ pasos.clave_aes[:24] }}…</div>
+            <div class="dato">{{ pasos.clave_aes[:24] }}…</div>
             <details>
                 <summary>Ver detalle técnico</summary>
                 <p class="suave">Clave AES de 256 bits:</p>
@@ -88,7 +88,7 @@
                No lleva tu DUI ni el nombre del candidato.</p>
             <p class="suave">La base de datos le agregó una segunda capa de cifrado (AES_ENCRYPT),
                con una clave guardada en una base aparte a la que la aplicación no tiene acceso.</p>
-            <div class="dato">🧾 sello {{ entrada.sello[:24] }}…</div>
+            <div class="dato">sello {{ entrada.sello[:24] }}…</div>
             <details>
                 <summary>Ver lo que envió la aplicación a la base de datos</summary>
                 <pre class="bloque-codigo">{{ entrada_json }}</pre>
