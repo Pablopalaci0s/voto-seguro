@@ -35,6 +35,9 @@ RUTA_CONFIG = os.path.join(CARPETA_DATOS, "bd.ini")
 # codigo de error de MySQL cuando un procedimiento o trigger hace SIGNAL
 ERROR_SIGNAL = 1644
 
+# el modo SQL que trae MySQL 8 por defecto (lo usa la conexion a la nube)
+MODO_SQL = "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+
 # si se le pone un nombre, se usa esa base en lugar de la de bd.ini.
 # Lo usan las pruebas para trabajar en sistema_votacion_prueba, y el
 # sitio de prueba se abre con:  VOTO_BASE=sistema_votacion_prueba python app.py
@@ -67,8 +70,11 @@ def conectar():
         extras["ssl"] = {"ca": os.environ["VOTO_BD_CA"]}
     if os.environ.get("VOTO_BD_HOST"):
         # el servidor de la nube esta en hora UTC. Las fechas de la eleccion
-        # se escriben en hora de El Salvador, asi que NOW() tiene que usar la misma
-        extras["init_command"] = "SET time_zone = '" + os.environ.get("VOTO_BD_ZONA", "-06:00") + "'"
+        # se escriben en hora de El Salvador, asi que NOW() tiene que usar la misma.
+        # Ademas Aiven usa el modo ANSI; se pone el modo normal de MySQL para
+        # que las consultas funcionen igual que en la computadora
+        extras["init_command"] = ("SET time_zone = '" + os.environ.get("VOTO_BD_ZONA", "-06:00") + "', "
+                                  "sql_mode = '" + MODO_SQL + "'")
     return pymysql.connect(
         host=config.get("host", "localhost"),
         port=int(config.get("puerto", 3306)),

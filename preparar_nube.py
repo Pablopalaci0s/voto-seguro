@@ -28,6 +28,9 @@ CARPETA_CLAVES = os.path.join(CARPETA, "claves")
 RUTA_CONTRASENAS = os.path.join(CARPETA, "contrasenas.ini")
 RUTA_SQL = os.path.join(CARPETA, "instalar_nube.sql")
 
+# el modo SQL que trae MySQL 8 por defecto (el mismo de base_datos.py)
+MODO_SQL = "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+
 
 def preparar_claves():
     privada = os.path.join(CARPETA_CLAVES, "privada.pem")
@@ -88,6 +91,11 @@ def preparar_sql(contrasenas):
     # FLUSH PRIVILEGES no hace falta despues de CREATE USER y GRANT, y en Aiven
     # el usuario administrador no tiene permiso para correrlo
     sql = re.sub(r"(?m)^FLUSH PRIVILEGES;", "-- FLUSH PRIVILEGES; (no hace falta en la nube)", sql)
+
+    # Aiven trabaja en modo ANSI (ahi || une textos y las comillas dobles son
+    # nombres). Los procedimientos, triggers y vistas guardan el modo con el que
+    # se crearon, asi que se instalan con el mismo modo que trae MySQL normal.
+    sql = "SET SESSION sql_mode = '" + MODO_SQL + "';\n\n" + sql
 
     with open(RUTA_SQL, "w", encoding="utf-8") as f:
         f.write(sql)
