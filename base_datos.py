@@ -13,6 +13,12 @@
 #   usuario = operador
 #   contrasena = la que pusiste en esquema.sql
 #   base = sistema_votacion
+#
+# En la nube (Render) no hay carpeta datos, asi que los mismos datos se
+# leen de variables de entorno: VOTO_BD_HOST, VOTO_BD_PUERTO,
+# VOTO_BD_USUARIO, VOTO_BD_CONTRASENA y VOTO_BD_NOMBRE. Si ademas esta
+# VOTO_BD_CA (el certificado del servidor MySQL), la conexion va cifrada
+# con TLS y se revisa que el servidor sea el correcto.
 
 import os
 import configparser
@@ -38,23 +44,41 @@ NOMBRE_BASE = os.environ.get("VOTO_BASE") or None
 # ---------- conexion ----------
 
 def leer_config():
+    # en la nube los datos vienen de variables de entorno
+    if os.environ.get("VOTO_BD_HOST"):
+        return {
+            "host": os.environ["VOTO_BD_HOST"],
+            "puerto": os.environ.get("VOTO_BD_PUERTO", "3306"),
+            "usuario": os.environ.get("VOTO_BD_USUARIO", ""),
+            "contrasena": os.environ.get("VOTO_BD_CONTRASENA", ""),
+            "base": os.environ.get("VOTO_BD_NOMBRE", "sistema_votacion"),
+        }
     config = configparser.ConfigParser()
     if not config.read(RUTA_CONFIG, encoding="utf-8"):
         raise RuntimeError("No existe " + RUTA_CONFIG + ". Revisa las instrucciones en base_datos.py.")
-    return config["mysql"]
+    return dict(config["mysql"])
 
 
 def conectar():
     config = leer_config()
+    extras = {}
+    if os.environ.get("VOTO_BD_CA"):
+        # TLS: sin esto la contraseña y los datos viajarian en claro por internet
+        extras["ssl"] = {"ca": os.environ["VOTO_BD_CA"]}
+    if os.environ.get("VOTO_BD_HOST"):
+        # el servidor de la nube esta en hora UTC. Las fechas de la eleccion
+        # se escriben en hora de El Salvador, asi que NOW() tiene que usar la misma
+        extras["init_command"] = "SET time_zone = '" + os.environ.get("VOTO_BD_ZONA", "-06:00") + "'"
     return pymysql.connect(
         host=config.get("host", "localhost"),
-        port=config.getint("puerto", 3306),
+        port=int(config.get("puerto", 3306)),
         user=config.get("usuario", "operador"),
         password=config.get("contrasena", ""),
         database=NOMBRE_BASE or config.get("base", "sistema_votacion"),
         charset="utf8mb4",
         cursorclass=pymysql.cursors.DictCursor,
         autocommit=True,
+        **extras
     )
 
 

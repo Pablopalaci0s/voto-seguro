@@ -22,6 +22,15 @@ from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 # las rutas parten de la carpeta del proyecto, asi funciona desde donde sea
 CARPETA_BASE = os.path.dirname(os.path.abspath(__file__))
 CARPETA_CLAVES = os.path.join(CARPETA_BASE, "datos", "claves")
+
+# En la nube (Render) el disco se borra cada vez que se reinicia el servidor.
+# Ahi las claves se suben aparte como "Secret Files" y VOTO_CLAVES dice en
+# que carpeta quedan (en Render es /etc/secrets). En ese caso la app nunca
+# crea claves nuevas: si faltan, mejor que falle a que cambie las claves y
+# ya no se puedan abrir los votos guardados.
+CLAVES_FIJAS = bool(os.environ.get("VOTO_CLAVES"))
+if CLAVES_FIJAS:
+    CARPETA_CLAVES = os.environ["VOTO_CLAVES"]
 RUTA_PRIVADA = os.path.join(CARPETA_CLAVES, "privada.pem")
 RUTA_PUBLICA = os.path.join(CARPETA_CLAVES, "publica.pem")
 RUTA_SECRETO = os.path.join(CARPETA_CLAVES, "secreto.key")
@@ -61,6 +70,8 @@ def generar_secreto():
 
 def cargar_secreto():
     if not os.path.exists(RUTA_SECRETO):
+        if CLAVES_FIJAS:
+            raise RuntimeError("Falta " + RUTA_SECRETO + ". En la nube hay que subirlo como Secret File.")
         generar_secreto()
     with open(RUTA_SECRETO, "rb") as f:
         return f.read()

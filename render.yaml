@@ -1,0 +1,36 @@
+# Configuracion para publicar Voto Seguro en Render (plan gratis).
+# Render lee este archivo al crear el servicio con "New > Blueprint".
+#
+# Lo que NO va aqui (son secretos y se ponen a mano en Render):
+#   - VOTO_BD_HOST, VOTO_BD_PUERTO y VOTO_BD_CONTRASENA (los da Aiven
+#     y preparar_nube.py)
+#   - Secret Files: privada.pem, publica.pem, secreto.key y ca.pem
+# Los pasos completos estan en NUBE.md
+services:
+  - type: web
+    name: voto-seguro
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      # la hora del servidor en El Salvador, para abrir y cerrar la eleccion a tiempo
+      - key: TZ
+        value: America/El_Salvador
+      # Render deja los Secret Files en /etc/secrets
+      - key: VOTO_CLAVES
+        value: /etc/secrets
+      - key: VOTO_BD_CA
+        value: /etc/secrets/ca.pem
+      - key: VOTO_BD_USUARIO
+        value: app_operador
+      - key: VOTO_BD_NOMBRE
+        value: sistema_votacion
+      - key: VOTO_BD_HOST
+        sync: false
+      - key: VOTO_BD_PUERTO
+        sync: false
+      - key: VOTO_BD_CONTRASENA
+        sync: false
