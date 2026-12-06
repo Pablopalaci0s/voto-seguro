@@ -73,13 +73,13 @@ a { color: var(--azul-700); }
     padding-bottom: 16px;
 }
 .institucion { display: flex; align-items: center; gap: 14px; text-decoration: none; }
-.logo { width: 52px; height: 52px; border-radius: 12px; box-shadow: var(--sombra); }
+.logo { width: 56px; height: 56px; border-radius: 12px; }
 .institucion-nombre {
     display: block;
-    font-weight: 700;
-    font-size: 1.05rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 800;
+    font-size: 1.9rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     color: var(--azul-800);
 }
 .institucion-sub { display: block; color: var(--suave); font-size: 0.85rem; }
@@ -558,6 +558,8 @@ summary { cursor: pointer; color: var(--azul-700); font-weight: 500; }
 }
 @media (max-width: 480px) {
     .ancho { padding: 0 16px; }
+    .institucion-nombre { font-size: 1.5rem; }
+    .logo { width: 46px; height: 46px; }
     .hero { padding: 22px; border-radius: 18px; }
     .contador { padding: 18px 12px; }
     .cifra-tiempo .valor { font-size: 1.8rem; }
