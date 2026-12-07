@@ -24,6 +24,8 @@ def obtener_claves():
     # si es la primera vez que se abre, se crean las claves RSA del tribunal
     privada, publica = cripto.cargar_claves()
     if privada is None:
+        if cripto.CLAVES_FIJAS:
+            raise RuntimeError("Faltan las claves RSA en " + cripto.CARPETA_CLAVES + ". En la nube hay que subirlas como Secret Files.")
         privada, publica = cripto.generar_claves()
         cripto.guardar_claves(privada, publica)
     return privada, publica

@@ -1,13 +1,40 @@
 /* Estilos de Voto Seguro
-   Azul marino para lo importante, gris claro de fondo
-   y un color distinto para cada candidato. */
+   Azul marino y dorado, como los colores de una institucion.
+   Los colores y medidas que se repiten estan como variables al inicio,
+   asi se cambian en un solo lugar. Cada candidato tiene su color. */
+
+:root {
+    --azul-900: #0A1A33;
+    --azul-800: #10284D;
+    --azul-700: #1A3A6E;
+    --azul-600: #24497F;
+    --azul-50:  #EEF3FA;
+    --oro:      #C9A227;
+    --oro-claro:#E9D58C;
+    --tinta:    #0F172A;
+    --suave:    #5B6B82;
+    --borde:    #E3E8EF;
+    --fondo:    #F5F7FA;
+    --verde:    #047857;
+    --rojo:     #B91C1C;
+
+    --radio:    14px;
+    --sombra:   0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+    --sombra-alta: 0 2px 4px rgba(15, 23, 42, 0.06), 0 16px 40px rgba(15, 23, 42, 0.12);
+    --letra: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
-    background: #F4F5F7;
-    color: #0F172A;
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: 1.5;
+    background: var(--fondo);
+    color: var(--tinta);
+    font-family: var(--letra);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
 
     /* esto hace que el pie de pagina siempre quede hasta abajo,
        aunque la pagina tenga poco contenido */
@@ -15,312 +42,532 @@ body {
     display: flex;
     flex-direction: column;
 }
-main { flex: 1; width: 100%; box-sizing: border-box; }
+main { flex: 1; width: 100%; }
 
-h1, h2, h3 { margin: 0 0 8px 0; }
+h1, h2, h3 { margin: 0 0 8px 0; letter-spacing: -0.01em; line-height: 1.2; }
 h2 { font-size: 1.2rem; }
 p { margin: 0 0 10px 0; }
-a { color: #1A3A6E; }
+a { color: var(--azul-700); }
 
-.ancho { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-.contenedor { padding-top: 30px; padding-bottom: 40px; }
-.mono { font-family: Menlo, Consolas, monospace; }
-.suave { color: #64748B; }
-.nota { color: #64748B; font-size: 0.85rem; margin-top: 8px; }
+.ancho { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.contenedor { padding-top: 32px; padding-bottom: 56px; }
+.mono { font-family: var(--mono); }
+.suave { color: var(--suave); }
+.nota { color: var(--suave); font-size: 0.85rem; margin-top: 8px; }
 .centrado { text-align: center; }
-.correcto { color: #059669; font-weight: bold; }
-.incorrecto { color: #DC2626; font-weight: bold; }
-.enlace { font-weight: bold; text-decoration: none; }
+.correcto { color: var(--verde); font-weight: 600; }
+.incorrecto { color: var(--rojo); font-weight: 600; }
+.enlace { font-weight: 600; text-decoration: none; }
+.oculto { display: none !important; }
 
 /* ---------- encabezado ---------- */
 
-.encabezado { background: white; border-bottom: 1px solid #E2E8F0; }
+.encabezado { background: white; border-bottom: 1px solid var(--borde); }
 .encabezado-interior {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    padding-top: 14px;
-    padding-bottom: 14px;
+    gap: 12px;
+    padding-top: 16px;
+    padding-bottom: 16px;
 }
 .institucion { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .logo { width: 56px; height: 56px; border-radius: 12px; }
 .institucion-nombre {
     display: block;
-    font-weight: bold;
-    font-size: 1.15rem;
-    text-transform: uppercase;
-    color: #1A3A6E;
+    font-weight: 800;
+    font-size: 1.9rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--azul-800);
 }
-.institucion-sub { display: block; color: #64748B; font-size: 0.85rem; }
+.institucion-sub { display: block; color: var(--suave); font-size: 0.85rem; }
 
-.pildora { font-size: 0.8rem; font-weight: bold; padding: 4px 10px; border-radius: 3px; }
-.verde { background: #D1FAE5; color: #059669; }
-.roja { background: #FEE2E2; color: #DC2626; }
-.gris { background: #F4F5F7; color: #64748B; }
+.pildora {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-left: 4px;
+    border: 1px solid transparent;
+}
+.verde { background: #ECFDF5; color: var(--verde); border-color: #A7F3D0; }
+.roja { background: #FEF2F2; color: var(--rojo); border-color: #FECACA; }
+.gris { background: var(--fondo); color: var(--suave); border-color: var(--borde); }
 
 /* ---------- menu ---------- */
 
-.menu { background: #1A3A6E; border-bottom: 3px solid #C9A227; }
-.menu a {
-    display: inline-block;
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 0.92rem;
-    padding: 14px 20px;
+/* el menu se queda pegado arriba al bajar en la pagina */
+.menu {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--azul-800);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(10, 26, 51, 0.18);
 }
-.menu a:hover { background: #24477F; }
-.menu a.activo { background: #0B1F3A; }
+.menu a {
+    position: relative;
+    display: inline-block;
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 15px 18px;
+    transition: color 0.15s;
+}
+.menu a:hover { color: white; }
+/* la pagina en la que estamos lleva una linea dorada abajo */
+.menu a.activo { color: white; }
+.menu a.activo::after {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--oro);
+}
+
+/* ---------- portada de la pagina principal (con el contador) ---------- */
+
+.hero {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 32px;
+    align-items: center;
+    padding: 40px;
+    margin-bottom: 28px;
+    border-radius: 22px;
+    color: white;
+    background: var(--azul-800);
+    border-top: 4px solid var(--oro);
+}
+.hero-etiqueta {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--oro-claro);
+    margin-bottom: 12px;
+}
+.hero h1 { font-size: 2.1rem; color: white; margin-bottom: 12px; }
+.hero p { color: rgba(255, 255, 255, 0.75); max-width: 460px; }
+
+.hero-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin: 24px 0 0 0;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.hero-datos dt {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+}
+.hero-datos dd { margin: 2px 0 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* el contador: una caja con horas, minutos y segundos */
+.contador {
+    padding: 26px;
+    border-radius: 10px;
+    background: var(--azul-900);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: center;
+}
+.contador-titulo {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 16px;
+}
+.contador-cifras { display: flex; justify-content: center; gap: 10px; }
+.cifra-tiempo {
+    flex: 1;
+    max-width: 96px;
+    padding: 14px 6px 10px;
+    border-radius: 6px;
+    background: var(--azul-800);
+}
+.cifra-tiempo .valor {
+    display: block;
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1;
+    /* numeros del mismo ancho, asi no "brincan" al cambiar */
+    font-variant-numeric: tabular-nums;
+    color: white;
+}
+.cifra-tiempo .unidad {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* barra que muestra cuanto de la votacion ya paso */
+.progreso {
+    height: 6px;
+    margin: 20px 0 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+.progreso-relleno {
+    height: 100%;
+    border-radius: 6px;
+    background: var(--oro);
+    transition: width 1s linear;
+}
+.contador-pie { display: block; font-size: 0.82rem; color: rgba(255, 255, 255, 0.6); }
+
+/* ultimos 5 minutos */
+.contador.urgente .valor { color: #FCA5A5; }
+.contador.urgente .progreso-relleno { background: #EF4444; }
+
+/* titulo de las otras paginas */
+.portada { margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
+.portada h1 {
+    color: var(--azul-800);
+    font-size: 1.9rem;
+    padding-left: 16px;
+    border-left: 4px solid var(--oro);
+}
+.portada p { color: var(--suave); }
 
 /* ---------- tarjetas, botones y avisos ---------- */
 
-.portada { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #E2E8F0; }
-.portada h1 { color: #1A3A6E; padding-left: 14px; border-left: 5px solid #C9A227; }
-.portada p { color: #64748B; }
-
 .tarjeta {
     background: white;
-    border: 1px solid #E2E8F0;
-    border-radius: 4px;
-    padding: 24px;
-    margin-bottom: 20px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: var(--sombra);
 }
-.tarjeta-titulo { display: flex; justify-content: space-between; align-items: center; }
+.tarjeta.vacio { padding: 48px 28px; }
+.tarjeta-titulo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
 .boton {
     display: inline-block;
-    background: #1A3A6E;
+    background: var(--azul-700);
     color: white;
     border: none;
-    border-radius: 4px;
-    padding: 10px 18px;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-family: inherit;
     font-size: 0.95rem;
-    font-weight: bold;
+    font-weight: 600;
     text-decoration: none;
     cursor: pointer;
+    transition: background 0.15s;
 }
-.boton.grande { padding: 14px 28px; font-size: 1.05rem; }
-.boton.secundario { background: white; color: #1A3A6E; border: 1px solid #CBD5E1; }
-.boton.peligro { background: #DC2626; }
+.boton:hover { background: var(--azul-800); }
+.boton.grande { padding: 14px 30px; font-size: 1.05rem; }
+.boton.secundario { background: white; color: var(--azul-700); border: 1px solid #CBD5E1; }
+.boton.secundario:hover { background: var(--fondo); }
+.boton.peligro { background: var(--rojo); }
+
+/* borde dorado cuando se llega con el teclado (tecla Tab) */
+.boton:focus-visible, input:focus-visible, .candidato input:focus-visible + .candidato-caja, .menu a:focus-visible {
+    outline: 3px solid var(--oro);
+    outline-offset: 2px;
+}
 
 .aviso {
-    padding: 12px 16px;
-    border-radius: 4px;
-    margin-bottom: 16px;
-    background: #E6ECF5;
-    color: #1A3A6E;
+    padding: 13px 18px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    background: var(--azul-50);
+    color: var(--azul-700);
+    border: 1px solid #D5E0F2;
+    font-weight: 500;
 }
-.aviso.error { background: #FEE2E2; color: #DC2626; }
-.aviso.ok { background: #D1FAE5; color: #059669; }
+.aviso.error { background: #FEF2F2; color: var(--rojo); border-color: #FECACA; }
+.aviso.ok { background: #ECFDF5; color: var(--verde); border-color: #A7F3D0; }
 
 /* ---------- formulario de voto ---------- */
 
-.bloque { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid #E2E8F0; }
-.bloque:last-child { border-bottom: none; }
-.bloque-cuerpo { flex: 1; }
+.bloque { display: flex; gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--borde); }
+.bloque:first-child { padding-top: 4px; }
+.bloque:last-child { border-bottom: none; padding-bottom: 4px; }
+.bloque-cuerpo { flex: 1; min-width: 0; }
 .numero-paso {
-    width: 30px;
-    height: 30px;
-    line-height: 30px;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
     text-align: center;
     border-radius: 50%;
-    background: #1A3A6E;
-    color: white;
-    font-weight: bold;
+    background: var(--azul-50);
+    color: var(--azul-700);
+    border: 1px solid #D5E0F2;
+    font-weight: 700;
+    font-size: 0.9rem;
 }
-.etiqueta { display: block; font-weight: bold; margin-bottom: 10px; }
+.etiqueta { display: block; font-weight: 600; margin-bottom: 10px; }
 
 input[type="text"], input[type="password"], input[type="email"], input[type="datetime-local"] {
     width: 100%;
-    max-width: 320px;
-    padding: 12px;
+    max-width: 340px;
+    padding: 12px 14px;
+    font-family: inherit;
     font-size: 1rem;
+    color: var(--tinta);
+    background: white;
     border: 1px solid #CBD5E1;
-    border-radius: 4px;
+    border-radius: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
+input:focus { border-color: var(--azul-600); box-shadow: 0 0 0 4px rgba(36, 73, 127, 0.12); outline: none; }
+#dui { font-size: 1.15rem; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
 
-/* cada candidato es una tarjeta. El circulo de opcion se esconde
-   y se marca toda la tarjeta cuando se elige */
-.candidatos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.candidato input { display: none; }
+/* los candidatos se ven como una papeleta de verdad: una fila por
+   candidato con su numero de lista y una casilla donde se marca la X.
+   El circulo de opcion se esconde y se marca toda la fila */
+.candidatos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.candidato input { position: absolute; opacity: 0; pointer-events: none; }
 .candidato-caja {
-    position: relative;
-    display: block;
-    text-align: center;
-    padding: 20px 10px;
-    border: 2px solid #E2E8F0;
-    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: white;
     cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
 }
-.avatar {
-    display: inline-block;
-    width: 64px;
-    height: 64px;
-    line-height: 64px;
-    border-radius: 50%;
-    color: white;
-    font-size: 1.4rem;
-    font-weight: bold;
-    margin-bottom: 10px;
+.candidato-caja:hover { border-color: #94A3B8; }
+.numero-lista {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    border-radius: 6px;
+    background: var(--fondo);
+    color: var(--azul-800);
+    font-size: 1.2rem;
+    font-weight: 700;
 }
-.candidato-nombre { display: block; font-weight: bold; }
-.candidato-lista { display: block; color: #64748B; font-size: 0.85rem; }
-.check {
-    display: none;
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 24px;
-    height: 24px;
-    line-height: 24px;
-    border-radius: 50%;
-    color: white;
+.candidato-datos { flex: 1; min-width: 0; }
+.candidato-nombre { display: block; font-weight: 600; }
+.candidato-lista { display: block; color: var(--suave); font-size: 0.85rem; margin-top: 1px; }
+/* la casilla donde va la X */
+.marca {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    line-height: 28px;
+    text-align: center;
+    border: 2px solid #94A3B8;
+    border-radius: 4px;
+    color: transparent;
+    font-size: 1.2rem;
+    font-weight: 700;
 }
-.candidato input:checked + .candidato-caja { border-color: #1A3A6E; background: #F8FAFF; }
-.candidato input:checked + .candidato-caja .check { display: block; }
+.candidato input:checked + .candidato-caja { border-color: var(--azul-700); background: #F5F8FC; }
+.candidato input:checked + .candidato-caja .marca { border-color: var(--azul-700); color: var(--azul-700); }
+.candidato input:checked + .candidato-caja .numero-lista { background: var(--azul-700); color: white; }
 
-/* colores de cada candidato */
-.color0 .avatar, .color0 .check, .color0 .barra-relleno { background: #1F4E99; }
-.color1 .avatar, .color1 .check, .color1 .barra-relleno { background: #0F766E; }
-.color2 .avatar, .color2 .check, .color2 .barra-relleno { background: #B45309; }
-.color3 .avatar, .color3 .check, .color3 .barra-relleno { background: #7C3AED; }
+/* color de la barra de cada candidato en el escrutinio */
+.color0 .barra-relleno { background: #1F4E99; }
+.color1 .barra-relleno { background: #0F766E; }
+.color2 .barra-relleno { background: #B45309; }
+.color3 .barra-relleno { background: #6B7280; }
 
 /* ---------- recorrido del voto ---------- */
 
 /* comprobante de "voto enviado", parecido al de una app de pagos */
-.confirmacion { text-align: center; padding: 36px 24px; }
+.confirmacion { text-align: center; padding: 40px 28px; }
 .cheque {
     display: inline-block;
     width: 80px;
     height: 80px;
     line-height: 80px;
     border-radius: 50%;
-    background: #059669;
+    background: var(--verde);
     color: white;
     font-size: 2.6rem;
     font-weight: bold;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 0 8px #D1FAE5;
     animation: aparecer 0.5s;
 }
 @keyframes aparecer {
     0%   { transform: scale(0); }
-    70%  { transform: scale(1.15); }
+    70%  { transform: scale(1.12); }
     100% { transform: scale(1); }
 }
 .comprobante {
-    max-width: 420px;
-    margin: 20px auto;
+    max-width: 440px;
+    margin: 22px auto;
     border-top: 1px dashed #CBD5E1;
     border-bottom: 1px dashed #CBD5E1;
-    padding: 10px 0;
+    padding: 12px 0;
     text-align: left;
 }
-.comprobante .fila { display: flex; justify-content: space-between; padding: 6px 0; }
-.comprobante span { color: #64748B; }
+.comprobante .fila { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.comprobante span { color: var(--suave); }
 
-.titulo-seccion { margin: 30px 0 16px 0; }
+.titulo-seccion { margin: 34px 0 18px 0; }
 .linea-tiempo { list-style: none; padding: 0; margin: 0; }
-.paso { display: flex; gap: 16px; margin-bottom: 16px; }
+.paso { display: flex; gap: 18px; margin-bottom: 16px; }
 .paso-circulo {
+    flex: none;
     width: 36px;
     height: 36px;
     line-height: 36px;
     text-align: center;
     border-radius: 50%;
-    background: #1A3A6E;
+    background: var(--azul-700);
     color: white;
-    font-weight: bold;
+    font-weight: 700;
 }
 .paso-caja {
     flex: 1;
     min-width: 0;
     background: white;
-    border: 1px solid #E2E8F0;
-    border-radius: 4px;
-    padding: 16px 20px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 18px 22px;
+    box-shadow: var(--sombra);
 }
-.paso-caja p { color: #64748B; }
+.paso-caja p { color: var(--suave); }
 
 .dato {
     display: inline-block;
-    font-family: Menlo, Consolas, monospace;
-    background: #F4F5F7;
-    border: 1px solid #E2E8F0;
-    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
     padding: 6px 12px;
     word-break: break-all;
 }
-.dato.grande-dato { font-family: inherit; font-size: 1.1rem; font-weight: bold; }
+.dato.grande-dato { font-family: inherit; font-size: 1.1rem; font-weight: 600; }
 
 details { margin-top: 12px; }
-summary { cursor: pointer; color: #1A3A6E; }
+summary { cursor: pointer; color: var(--azul-700); font-weight: 500; }
 .bloque-codigo {
     display: block;
-    font-family: Menlo, Consolas, monospace;
+    font-family: var(--mono);
     font-size: 0.8rem;
-    background: #0F172A;
+    background: var(--azul-900);
     color: #E2E8F0;
-    padding: 12px;
-    border-radius: 4px;
+    padding: 14px;
+    border-radius: 10px;
     white-space: pre-wrap;
     word-break: break-all;
 }
 
 /* ---------- urna y escrutinio ---------- */
 
-.cifras { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.cifras { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
 .cifras.tres { grid-template-columns: repeat(3, 1fr); }
-.cifra-numero { display: block; font-size: 2rem; font-weight: bold; color: #1A3A6E; }
-.cifra-texto { color: #64748B; }
+.cifra-numero {
+    display: block;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--azul-800);
+    font-variant-numeric: tabular-nums;
+}
+.cifra-texto { color: var(--suave); }
 
 .tabla-envoltura { overflow-x: auto; }
 .tabla { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-.tabla th, .tabla td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; }
-.tabla th { color: #64748B; }
+.tabla th, .tabla td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--borde); }
+.tabla th {
+    color: var(--suave);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.tabla tr:last-child td { border-bottom: none; }
 
-.ganador { text-align: center; background: #1A3A6E; color: white; }
-.ganador .suave, .ganador-etiqueta { color: #C7D2FE; }
-.ganador-etiqueta { display: block; text-transform: uppercase; font-size: 0.8rem; }
-.ganador-nombre { display: block; font-size: 1.8rem; font-weight: bold; }
+.ganador {
+    text-align: center;
+    color: white;
+    border: none;
+    background: var(--azul-800);
+    border-top: 4px solid var(--oro);
+}
+.ganador .suave, .ganador-etiqueta { color: var(--oro-claro); }
+.ganador-etiqueta { display: block; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.75rem; }
+.ganador-nombre { display: block; font-size: 2rem; font-weight: 700; margin: 4px 0; }
 
-.resultado { margin: 16px 0; }
-.resultado-fila { display: flex; justify-content: space-between; margin-bottom: 6px; }
-.resultado-nombre { font-weight: bold; }
-.resultado-votos { color: #64748B; }
-.barra-fondo { height: 14px; background: #F4F5F7; border-radius: 7px; }
-.barra-relleno { height: 14px; border-radius: 7px; }
+.resultado { margin: 18px 0; }
+.resultado-fila { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.resultado-nombre { font-weight: 600; }
+.resultado-votos { color: var(--suave); font-variant-numeric: tabular-nums; }
+.barra-fondo { height: 10px; background: var(--fondo); border-radius: 10px; overflow: hidden; }
+.barra-relleno { height: 10px; border-radius: 10px; }
 
 .casilla { display: block; margin: 14px 0; }
 
 /* ---------- pie de pagina ---------- */
 
 .pie {
-    background: #0B1F3A;
-    color: #C7D2E3;
+    background: var(--azul-900);
+    color: rgba(255, 255, 255, 0.6);
     text-align: center;
     font-size: 0.85rem;
-    padding: 20px 0;
-    border-top: 4px solid #C9A227;
+    padding: 24px 0;
+    border-top: 3px solid var(--oro);
 }
-.pie a { color: #C7D2E3; }
-
-/* ---------- pantallas pequeñas ---------- */
-
-@media (max-width: 800px) {
-    .candidatos { grid-template-columns: repeat(2, 1fr); }
-    .cifras, .cifras.tres { grid-template-columns: 1fr; }
-}
+.pie a { color: rgba(255, 255, 255, 0.8); text-decoration: none; }
+.pie a:hover { color: white; }
 
 /* ---------- formularios de administracion ---------- */
 
-.formulario-admin { margin-top: 20px; padding-top: 16px; border-top: 1px solid #E2E8F0; }
+.formulario-admin { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--borde); }
 .campos, .credenciales {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 14px;
     margin-bottom: 16px;
 }
-.credenciales { padding: 14px; background: #F8FAFC; border-radius: 4px; }
-.campos input, .credenciales input { box-sizing: border-box; max-width: none; }
+.credenciales { padding: 16px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 12px; }
+.campos input, .credenciales input { max-width: none; }
+
+/* ---------- pantallas pequeñas ---------- */
+
+@media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding: 28px; }
+    .hero h1 { font-size: 1.7rem; }
+}
+@media (max-width: 800px) {
+    .candidatos { grid-template-columns: 1fr; }
+    .cifras, .cifras.tres { grid-template-columns: 1fr; }
+    .menu .ancho { overflow-x: auto; white-space: nowrap; }
+}
+@media (max-width: 480px) {
+    .ancho { padding: 0 16px; }
+    .institucion-nombre { font-size: 1.5rem; }
+    .logo { width: 46px; height: 46px; }
+    .hero { padding: 22px; border-radius: 18px; }
+    .contador { padding: 18px 12px; }
+    .cifra-tiempo .valor { font-size: 1.8rem; }
+    .tarjeta { padding: 20px; }
+    .bloque { gap: 12px; }
+}
+
+/* si la persona pidio en su sistema menos animaciones, se quitan */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
